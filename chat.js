@@ -3,7 +3,7 @@
 (() => {
   const API = "https://ais-mac-mini.tail8afa73.ts.net:8443/web";
   const SITE = "mansa.com.np";
-  const PHONE = "9803250775";
+  const PHONE = "9841834789";
   const $el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
 
