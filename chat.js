@@ -19,11 +19,13 @@
 
   const css = $el("style");
   css.textContent = `
-.hc-btn{position:fixed;right:16px;bottom:16px;z-index:55;border:0;border-radius:999px;background:#0b3d91;color:#fff;font:600 15px/1 inherit;padding:15px 20px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+.hc-btn{display:inline-flex;align-items:center;gap:8px;position:fixed;right:16px;bottom:16px;z-index:55;border:0;border-radius:999px;background:#0b3d91;color:#fff;font:600 15px/1 inherit;padding:15px 20px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
 .hc-box{position:fixed;right:16px;bottom:16px;z-index:85;width:min(370px,calc(100vw - 24px));height:min(540px,calc(100dvh - 32px));display:none;flex-direction:column;background:#fff;color:#111;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);overflow:hidden;font-size:14px}
 .hc-box.open{display:flex}
 .hc-head{background:#0b3d91;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .hc-head small{display:block;opacity:.8;font-size:11px}
+.hc-btn img,.hc-logo{width:28px;height:28px;object-fit:contain;background:#fff;border-radius:50%;padding:2px}
+.hc-who{display:flex;align-items:center;gap:10px}
 .hc-x{background:none;border:0;color:#fff;font-size:22px;cursor:pointer;line-height:1}
 .hc-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f4f6fa}
 .hc-m{max-width:88%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
@@ -35,8 +37,10 @@
 .hc-form button{border:0;border-radius:999px;background:#b3132f;color:#fff;padding:0 16px;font-weight:600;cursor:pointer}`;
   document.head.appendChild(css);
 
-  const btn = $el("button", "hc-btn", "💬 Ask us");
+  const btn = $el("button", "hc-btn");
   btn.type = "button";
+  const logo = (cls) => { const i = $el("img", cls); i.src = "images/hanuman.png"; i.alt = ""; i.width = 28; i.height = 28; return i; };
+  btn.append(logo(""), $el("span", "", "Ask us"));
   const box = $el("div", "hc-box");
   box.setAttribute("role", "dialog");
   box.setAttribute("aria-label", "Chat with Mansa Technology");
@@ -46,7 +50,9 @@
   const x = $el("button", "hc-x", "×");
   x.type = "button";
   x.setAttribute("aria-label", "Close chat");
-  head.append(title, x);
+  const who = $el("div", "hc-who");
+  who.append(logo("hc-logo"), title);
+  head.append(who, x);
   const msgs = $el("div", "hc-msgs");
   msgs.setAttribute("aria-live", "polite");
   const form = $el("form", "hc-form");
