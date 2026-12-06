@@ -7,3 +7,8 @@ window.MANSA_SUPABASE = {
   url: "",
   anonKey: "",
 };
+
+// Google sign-in for the Hanuman chat and for ordering (auth.js). Paste the OAuth Web Client ID here
+// (Google Cloud Console, APIs & Services, Credentials; add https://mansa.com.np as an authorized JavaScript origin).
+// Leave it empty and nobody is asked to sign in. It is safe to be public.
+window.MANSA_GOOGLE_CLIENT_ID = "";
