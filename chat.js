@@ -45,8 +45,8 @@
   box.setAttribute("role", "dialog");
   box.setAttribute("aria-label", "Chat with Mansa Technology");
   const head = $el("div", "hc-head");
-  const title = $el("div", "", "Mansa Technology");
-  title.appendChild($el("small", "", "Automated assistant · messages are saved so our team can follow up"));
+  const title = $el("div", "", "Hanuman AI");
+  title.appendChild($el("small", "", "Mansa Technology's assistant · messages are saved so our team can follow up"));
   const x = $el("button", "hc-x", "×");
   x.type = "button";
   x.setAttribute("aria-label", "Close chat");
@@ -119,6 +119,6 @@
   btn.addEventListener("click", () => open(true));
   x.addEventListener("click", () => open(false));
 
-  draw("them", "Namaste! 🙏 Welcome to Mansa Technology. Ask about a product, price, repair or our location.");
+  draw("them", "Namaste! 🙏 I'm Hanuman, Mansa Technology's AI assistant. Ask about a product, price, repair or our location.");
   log.forEach(([who, text]) => draw(who, text));
 })();
