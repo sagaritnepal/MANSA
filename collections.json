@@ -1,0 +1,9 @@
+{
+  "_how_to_use": "Add product ids (like p40556, see store.json or the product page address) to show a section. Empty lists stay hidden. Only list best sellers, new arrivals and trending items that really are. condition example: \"p123\": { \"type\": \"refurbished\", \"grade\": \"A\", \"tested\": \"...\", \"cosmetic\": \"...\", \"warranty\": \"...\", \"accessories\": \"...\" } (type is refurbished or open-box).",
+  "bestSellers": [],
+  "newArrivals": [],
+  "trending": [],
+  "staffPicks": [],
+  "clearance": [],
+  "condition": {}
+}

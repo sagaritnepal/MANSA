@@ -1,44 +1,44 @@
+// Storefront core: catalogue, product cards, search, menus, wishlist, compare, cart and WhatsApp checkout.
+// Each page adds its own script (home.js, catalog.js, …) that sets window.MansaPage = (M) => {…}.
 (async () => {
   const { STORE } = window;
+  const I = window.MansaIcons;
   window.MansaData.logVisit().catch(() => {});  // for the admin "Marketing" tab; never blocks the page
-  // The catalogue comes from Supabase, or store.json on the local server (see data.js).
-  let data = {};
-  let company = {};
-  [data, company] = await Promise.all([
+
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, props = {}, ...kids) => {
+    const n = Object.assign(document.createElement(tag), props);
+    kids.flat().forEach((k) => k != null && k !== false && n.append(k));
+    return n;
+  };
+  const html = (n, markup) => { n.innerHTML = markup; return n; };
+  const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; } };
+  const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  // The catalogue comes from Supabase, or store.json (see data.js). collections.json holds the hand-picked lists.
+  const [data, company, lists] = await Promise.all([
     window.MansaData.loadStore().catch((e) => { console.warn("Could not load products:", e.message); return {}; }),
     window.MansaData.loadCompany().catch(() => ({})),
+    fetch("collections.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
   ]);
   // Company details from admin override the defaults in products.js (empty fields keep the default).
   for (const [k, v] of Object.entries(company || {})) {
     if (k === "schedule" ? v && Array.isArray(v.days) && v.days.length : v !== "" && v != null) STORE[k] = v;
   }
+  const money = (n) => `${STORE.currency} ${n.toLocaleString("en-IN")}`;
+
   // A product's `price` is its regular price; `discount` (percent) lowers it. After this,
   // `price` is what the customer pays and `was` the struck-through regular price.
   const PRODUCTS = (Array.isArray(data.products) ? data.products : []).map((p) => {
     const d = Number(p.discount) || 0;
     if (d <= 0 || d >= 100) return { ...p, discount: 0 };
-    return { ...p, discount: d, was: p.price, price: Math.round(p.price * (1 - d / 100)), badge: p.badge || `-${Math.max(1, Math.round(d))}%` };
+    return { ...p, discount: d, was: p.price, price: Math.round(p.price * (1 - d / 100)) };
   });
-  const isSale = (p) => Boolean(p.discount) || p.badge === "Sale";
-  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const $ = (id) => document.getElementById(id);
-  const money = (n) => `${STORE.currency} ${n.toLocaleString("en-IN")}`;
-  const CART_KEY = "mansa-cart";
-
-  let cart = {};
-  try { cart = JSON.parse(localStorage.getItem(CART_KEY)) || {}; } catch { cart = {}; }
-  const PAGE = 48;  // products per page on the shop
-  const state = { category: "All", brand: "", query: "", sort: "featured", deals: false, page: 1 };
-  // index.html shows a short teaser; shop.html has the full catalogue (#grid).
-  const IS_SHOP = Boolean(document.getElementById("grid"));
-
-  const save = () => { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {} };
-  const find = (id) => PRODUCTS.find((p) => p.id === id);
-  const el = (tag, props = {}, ...kids) => {
-    const n = Object.assign(document.createElement(tag), props);
-    kids.flat().forEach((k) => n.append(k));
-    return n;
-  };
+  const byId = new Map(PRODUCTS.map((p) => [p.id, p]));
+  const find = (id) => byId.get(id);
+  const pickIds = (ids) => [...new Set(Array.isArray(ids) ? ids : [])].map((id) => find(String(id).trim())).filter(Boolean);
+  const off = (p) => Math.max(1, Math.round(p.discount));
 
   // ---------- Line illustrations (inherit text colour) ----------
   const S = 'fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
@@ -88,484 +88,207 @@
     return phCache.get(p.id);
   };
 
-  // Categories, biggest first, "Other" last.
-  const catSize = PRODUCTS.reduce((m, p) => m.set(p.category, (m.get(p.category) || 0) + 1), new Map());
+  // ---------- Categories, subcategories, brands ----------
+  const countBy = (items, key) => items.reduce((m, p) => (key(p) ? m.set(key(p), (m.get(key(p)) || 0) + 1) : m), new Map());
+  const catSize = countBy(PRODUCTS, (p) => p.category);
   const CATS = [...catSize.keys()].sort((a, b) => (a === "Other") - (b === "Other") || catSize.get(b) - catSize.get(a));
-  const BRANDS = [...new Set(PRODUCTS.map((p) => p.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  const SORTS = ["featured", "discount", "low", "high", "name"];
-
-  // Shop filters live in the URL (shop.html?cat=Cameras&brand=Hikvision&q=dome&sort=low),
-  // so results can be bookmarked and shared, and home-page links land pre-filtered.
-  if (IS_SHOP) {
-    const u = new URLSearchParams(location.search);
-    if (CATS.includes(u.get("cat"))) state.category = u.get("cat");
-    if (BRANDS.includes(u.get("brand"))) state.brand = u.get("brand");
-    if (SORTS.includes(u.get("sort"))) state.sort = u.get("sort");
-    state.query = (u.get("q") || "").slice(0, 80);
-    state.deals = u.get("deals") === "1";
-    state.page = Math.max(1, parseInt(u.get("page"), 10) || 1);
-  }
-  function syncUrl() {
-    const u = new URLSearchParams();
-    if (state.category !== "All") u.set("cat", state.category);
-    if (state.brand) u.set("brand", state.brand);
-    if (state.query.trim()) u.set("q", state.query.trim());
-    if (state.deals) u.set("deals", "1");
-    if (state.page > 1) u.set("page", state.page);
-    if (state.sort !== "featured") u.set("sort", state.sort);
-    const qs = u.toString();
-    history.replaceState(null, "", location.pathname + (qs ? `?${qs}` : "") + location.hash);
-  }
-
-  // ---------- Static content ----------
-  document.title = `${STORE.name} — Cameras, Printers & Computer Hardware`;
-  const tel = `tel:${STORE.phone.replace(/[^+\d]/g, "")}`;
-  const IC = {
-    pin: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
-    clock: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-    phone: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+  const BRANDS = [...countBy(PRODUCTS, (p) => p.brand).keys()].sort((a, b) => a.localeCompare(b));
+  // Subcategories are worked out from product names.
+  const SUBS = {
+    Laptops: { Gaming: /gaming|nitro|predator|\brog\b|\btuf\b|legion|victus|\bloq\b|katana/i, Business: /thinkpad|latitude|expertbook|vostro|probook|travelmate/i },
+    Desktops: { "All-in-One": /all[- ]in[- ]one|\baio\b/i, "Towers & mini PCs": /tower|mini pc|veriton|optiplex/i },
+    Monitors: { Gaming: /gaming/i, Curved: /curved/i, "Interactive displays": /interactive/i },
+    "CCTV & Security": { "Dome cameras": /dome|turret/i, "Bullet cameras": /bullet/i, Recorders: /\b(nvr|dvr|xvr)\b/i, "Wi-Fi cameras": /ezviz|wi-?fi/i, "Access & attendance": /attendance|access (control|terminal)|intercom/i },
+    Networking: { Switches: /switch/i, Routers: /router/i, "Access points": /access point/i, Cables: /cable|cat ?[5-8]\b/i, "Adapters & hubs": /adapter|\bhub\b/i },
+    "PC Components": { "Graphics cards": /graphics? card|geforce|\brtx\b|\bgtx\b/i, Motherboards: /motherboard/i, Memory: /\bram\b|ddr\d/i, "Cases": /\bcase\b|casing|cabinet/i, "Power supplies": /power supply|\bpsu\b/i, Cooling: /cooler|\bfan\b/i },
+    Storage: { SSD: /\bssd\b|nvme/i, "Hard disks": /\bhdd\b|hard (disk|drive)/i, "Pen drives": /pen ?drive|flash drive/i, "Memory cards": /memory card|micro ?sd|sdxc|sdhc/i },
+    Accessories: { Mice: /\bmouse\b/i, Keyboards: /keyboard/i, Combos: /combo/i, "Bags & sleeves": /\bbag\b|backpack|sleeve/i },
+    Audio: { Speakers: /speaker|soundbar/i, Headphones: /headphone|headset/i, Earbuds: /earbud|earphone|airpods/i, Microphones: /microphone|\bmic\b/i },
+    Peripherals: { Printers: /printer/i, Projectors: /projector/i, Scanners: /scanner/i, "Ink & toner": /\bink\b|toner|cartridge/i },
   };
-  IC.chat = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
-  $("announce").innerHTML = `<div class="wrap an-wrap">
-      <span class="an-group"><span class="an-item an-addr">${IC.pin}${esc(STORE.address)}</span>
-        <span class="an-item an-hours">${IC.clock}${esc(STORE.hours)}</span></span>
-      <span class="an-group"><a class="an-item an-phone" href="${tel}">${IC.phone}${esc(STORE.phone)}</a>
-        <a class="an-item an-wa" href="https://wa.me/${STORE.whatsapp}" target="_blank" rel="noopener">${IC.chat}WhatsApp</a></span>
-    </div>`;
-  if ($("hdr-call")) $("hdr-call").href = tel;
+  const subsFor = (cat) => Object.entries(SUBS[cat] || {})
+    .map(([name, re]) => ({ name, re, n: PRODUCTS.filter((p) => p.category === cat && re.test(p.name)).length }))
+    .filter((s) => s.n);
 
-  // Header: stronger shadow once the page scrolls
-  const hdr = document.querySelector(".header");
-  const onScroll = () => hdr.classList.toggle("scrolled", scrollY > 8);
-  addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-  $("legal").textContent = `© ${new Date().getFullYear()} ${STORE.legalName}`;
-  if ($("foot-legal")) $("foot-legal").textContent = STORE.legalName;
-  if ($("foot-tagline")) $("foot-tagline").textContent = STORE.tagline || "";
-  if ($("pickup-label")) $("pickup-label").textContent = `Pick up in ${STORE.area || "store"}`;
-  if ($("email-link")) { $("email-link").hidden = !STORE.email; if (STORE.email) { $("email-link").href = `mailto:${STORE.email}`; $("email-link").textContent = STORE.email; } }
-  if ($("socials")) {
-    const links = [["facebook", "Facebook"], ["instagram", "Instagram"]].filter(([k]) => STORE[k]);
-    $("socials").hidden = !links.length;
-    $("socials").replaceChildren(...links.map(([k, label]) => el("a", { href: STORE[k], target: "_blank", rel: "noopener", textContent: `${label} ↗` })));
-  }
-  $("wa-link").href = `https://wa.me/${STORE.whatsapp}`;
-  $("phone").href = `tel:${STORE.phone.replace(/[^+\d]/g, "")}`;
-  $("phone").textContent = STORE.phone;
-  $("address").textContent = STORE.address;
-  $("hours").textContent = `${STORE.hours} (closed ${STORE.closedDay})`;
-  $("directions").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${STORE.legalName || STORE.name} ${STORE.address}`)}`;
-
-  // Open / closed indicator, evaluated in Nepal time
-  function isOpenNow() {
-    const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kathmandu", weekday: "short", hour: "numeric", hour12: false })
-      .formatToParts(new Date()).reduce((o, x) => (o[x.type] = x.value, o), {});
-    const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(parts.weekday);
-    const hour = Number(parts.hour) % 24;
-    const { days, open, close } = STORE.schedule;
-    return days.includes(day) && hour >= open && hour < close;
-  }
-  const status = $("open-status");
-  const open = isOpenNow();
-  status.textContent = open ? "Open now" : "Closed now";
-  status.classList.add(open ? "open" : "closed");
-
-  // Hero: the featured products (several = a slideshow)
+  // ---------- Collections (only real data: nothing is guessed) ----------
   const featIds = Array.isArray(data.featured) ? data.featured : String(data.featured || STORE.featured || "").split(",");
-  const feats = [...new Set(featIds)].map((id) => find(String(id).trim())).filter(Boolean);
-  if (!feats.length && PRODUCTS[0]) feats.push(PRODUCTS[0]);
-  const hero = feats[0];
-  if (hero && $("feature")) {
-    const f = $("feature");
-    f.className = "feature";
-    // The optional hero image from admin replaces the first slide's photo only.
-    const slideImg = (p, i) => (i === 0 && data.heroImage) || p.image || placeholderFor(p);
-    const heroImg = slideImg(hero, 0);
-    const artHtml = (src, cat) => (src ? `<img src="${esc(src)}" alt="" draggable="false">` : artFor(cat));
+  const featured = pickIds(featIds.map((x) => String(x).trim()));
+  const condition = lists.condition || {};
+  const byCondition = (type) => PRODUCTS.filter((p) => condition[p.id] && condition[p.id].type === type);
+  const COLLECTIONS = [
+    { key: "offers", title: "Special Offers", blurb: "Products with a discount on their regular price.", items: PRODUCTS.filter((p) => p.discount).sort((a, b) => b.discount - a.discount) },
+    { key: "featured", title: "Featured Products", blurb: "Hand-picked by our team.", items: featured },
+    { key: "budget", title: "Budget-Friendly", blurb: "Useful tech at easy prices.", items: PRODUCTS.filter((p) => p.price > 0 && p.price <= 5000) },
+    { key: "combos", title: "Combos & Bundles", blurb: "Sets sold together.", items: PRODUCTS.filter((p) => /\b(combo|bundle)\b/i.test(p.name)) },
+    { key: "bestsellers", title: "Best Sellers", blurb: "What our customers buy most.", items: pickIds(lists.bestSellers) },
+    { key: "new", title: "New Arrivals", blurb: "Recently added to our shelves.", items: pickIds(lists.newArrivals) },
+    { key: "trending", title: "Trending Now", blurb: "Getting the most interest right now.", items: pickIds(lists.trending) },
+    { key: "staff", title: "Staff Picks", blurb: "What our technicians recommend.", items: pickIds(lists.staffPicks) },
+    { key: "clearance", title: "Clearance Sale", blurb: "Last pieces at reduced prices.", items: pickIds(lists.clearance) },
+    { key: "refurbished", title: "Refurbished", blurb: "Tested and restored, with the condition stated.", items: byCondition("refurbished") },
+    { key: "openbox", title: "Open-Box", blurb: "Opened packaging, with the condition stated.", items: byCondition("open-box") },
+  ];
+  const collection = (key) => COLLECTIONS.find((c) => c.key === key);
+  const listed = (key) => new Set(((collection(key) || {}).items || []).map((p) => p.id));
+  const BADGE_SETS = [["bestsellers", "BEST SELLER"], ["new", "NEW ARRIVAL"], ["trending", "TRENDING"]].map(([k, label]) => [listed(k), label]);
+  function badgesFor(p) {
+    const out = [];
+    if (p.discount) out.push([`-${off(p)}%`, "sale"]);
+    const c = condition[p.id];
+    if (c) out.push([c.type === "open-box" ? "OPEN BOX" : "REFURBISHED", "cond"]);
+    if (p.badge === "New") out.push(["NEW ARRIVAL", ""]);
+    if (p.badge === "Best seller") out.push(["BEST SELLER", ""]);
+    BADGE_SETS.forEach(([set, label]) => { if (set.has(p.id) && !out.some(([t]) => t === label)) out.push([label, ""]); });
+    return out.slice(0, 2);
+  }
 
-    // One floating card per category around the featured product, preferring
-    // products with a real photo, never repeating the hero product.
-    const pickFor = (cat) => {
-      const pool = PRODUCTS.filter((p) => p.category === cat && !feats.includes(p));
-      return pool.find((p) => /\.(jpe?g|png|webp)$/i.test(p.image || "")) || pool.find((p) => p.badge === "Best seller")
-        || pool.find((p) => p.discount && placeholderFor(p)) || pool.find((p) => placeholderFor(p)) || pool[0];
-    };
-    const LABEL = { "CCTV & Security": "CCTV & security", Laptops: "Laptops", Monitors: "Monitors", "PC Components": "PC parts", Networking: "Networking" };
-    const tiles = ["CCTV & Security", "Laptops", "Monitors"].map(pickFor).filter(Boolean);
-    const tileHtml = tiles.map((p, i) => `
-        <button type="button" class="orbit-card oc-${i + 1}" data-id="${esc(p.id)}" aria-label="${esc(p.name)}">
-          <span class="oc-pic">${artHtml(p.image || placeholderFor(p), p.category)}</span>
-          <span class="oc-cap"><b>${esc(LABEL[p.category] || p.category)}</b><small>from ${money(Math.min(...PRODUCTS.filter((x) => x.category === p.category).map((x) => x.price)))}</small></span>
-        </button>`).join("");
+  // ---------- Descriptions: "Key: value" lines become specifications ----------
+  function details(p) {
+    const specs = (p.specs || []).map(([k, v]) => [k, v]);
+    const bullets = [];
+    String(p.description || "").split("\n").map((l) => l.trim()).filter(Boolean).forEach((line) => {
+      const m = line.match(/^([A-Za-z][^:]{1,30}?)\s*:\s*(.+)$/);
+      if (m && !/^https?$/i.test(m[1])) specs.push([m[1].trim(), m[2].trim()]);
+      else if (!/^(key )?(specifications?|features?)\s*:?$/i.test(line)) bullets.push(line);
+    });
+    const warranty = [...bullets, ...specs.map(([k, v]) => `${k}: ${v}`)].filter((l) => /warranty/i.test(l));
+    return { specs, bullets, warranty };
+  }
 
-    f.innerHTML = `<div class="scene" id="scene">
-        <div class="glow g1"></div><div class="glow g2"></div>
-        <div class="ring r1"></div><div class="ring r2"></div>
-        <div class="pedestal"></div>
-        <div class="hero-main">${artHtml(heroImg, hero.category)}</div>
-        ${tileHtml}
-        <div class="feature-info">
-          <span class="fi-thumb">${artHtml(heroImg, hero.category)}</span>
-          <span class="fi-label">Now featured</span>
-          <span class="badge${hero.badge === "Sale" ? " sale" : ""}">${esc(hero.badge || "Featured")}</span>
-          <h3>${esc(hero.name)}</h3>
-          <p>${money(hero.price)}${hero.was ? ` <s>${money(hero.was)}</s>` : ""}</p>
-          <button class="btn sm" type="button">View product</button>
-          ${feats.length > 1 ? `<div class="fi-dots" role="tablist" aria-label="Featured products">${feats.map((p, i) =>
-            `<button type="button" class="fi-dot" role="tab" aria-label="${esc(p.name)}" aria-selected="${i === 0}"></button>`).join("")}</div>` : ""}
-        </div>
-      </div>`;
-    let current = 0;
-    f.querySelector(".feature-info .btn").onclick = () => openQuick(feats[current]);
+  // ---------- Saved lists ----------
+  const WISH_KEY = "mansa-wishlist", CMP_KEY = "mansa-compare", SEEN_KEY = "mansa-recent", CART_KEY = "mansa-cart";
+  let wish = read(WISH_KEY, []).filter(find);
+  let compare = read(CMP_KEY, []).filter(find).slice(0, 4);
+  let cart = read(CART_KEY, {});
+  const save = () => write(CART_KEY, cart);
+  const listeners = [];
+  const recent = () => pickIds(read(SEEN_KEY, []));
+  const markSeen = (id) => write(SEEN_KEY, [id, ...read(SEEN_KEY, []).filter((x) => x !== id)].slice(0, 12));
 
-    // Slideshow: swap the product shown in the hero tile and the info card
-    if (feats.length > 1) {
-      const info = f.querySelector(".feature-info");
-      const main = f.querySelector(".hero-main");
-      const dots = [...f.querySelectorAll(".fi-dot")];
-      const show = (i) => {
-        current = (i + feats.length) % feats.length;
-        const p = feats[current], img = artHtml(slideImg(p, current), p.category);
-        main.innerHTML = img;
-        info.querySelector(".fi-thumb").innerHTML = img;
-        const badge = info.querySelector(".badge");
-        badge.textContent = p.badge || "Featured";
-        badge.className = "badge" + (p.badge === "Sale" ? " sale" : "");
-        info.querySelector("h3").textContent = p.name;
-        info.querySelector("p").innerHTML = `${money(p.price)}${p.was ? ` <s>${money(p.was)}</s>` : ""}`;
-        dots.forEach((d, k) => d.setAttribute("aria-selected", String(k === current)));
-        [main, info].forEach((n) => { n.classList.remove("swap"); void n.offsetWidth; n.classList.add("swap"); });
-      };
-      dots.forEach((d, k) => { d.onclick = () => { show(k); restart(); }; });
-      let timer = 0, paused = false;
-      const restart = () => { clearInterval(timer); timer = setInterval(() => { if (!paused && !document.hidden) show(current + 1); }, 5000); };
-      f.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") paused = true; });
-      f.addEventListener("pointerleave", () => { paused = false; });
-      let x0 = null;  // swipe on phones
-      info.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
-      info.addEventListener("touchend", (e) => {
-        if (x0 === null) return;
-        const dx = e.changedTouches[0].clientX - x0; x0 = null;
-        if (Math.abs(dx) > 40) { show(current + (dx < 0 ? 1 : -1)); restart(); }
-      });
-      restart();
+  function syncSaved() {
+    for (const [badge, n] of [["wish-count", wish.length], ["cmp-count", compare.length]]) {
+      $(badge).textContent = n; $(badge).hidden = !n;
     }
-    f.querySelectorAll(".orbit-card").forEach((b) => { b.onclick = () => openQuick(find(b.dataset.id)); });
+    document.querySelectorAll("[data-wish]").forEach((b) => b.setAttribute("aria-pressed", String(wish.includes(b.dataset.wish))));
+    document.querySelectorAll("[data-cmp]").forEach((b) => b.setAttribute("aria-pressed", String(compare.includes(b.dataset.cmp))));
+    renderTray();
+  }
+  function toggleWish(id) {
+    const had = wish.includes(id);
+    wish = had ? wish.filter((x) => x !== id) : [id, ...wish];
+    write(WISH_KEY, wish);
+    syncSaved(); listeners.forEach((fn) => fn("wish"));
+    toast(had ? "Removed from wishlist" : "Saved to wishlist");
+  }
+  function toggleCompare(id) {
+    if (compare.includes(id)) compare = compare.filter((x) => x !== id);
+    else if (compare.length >= 4) { toast("You can compare up to 4 products"); return; }
+    else compare = [...compare, id];
+    write(CMP_KEY, compare);
+    syncSaved(); listeners.forEach((fn) => fn("compare"));
+  }
+  function renderTray() {
+    const t = $("tray");
+    const show = compare.length > 0 && !document.body.hasAttribute("data-no-tray");
+    t.hidden = !show;
+    document.body.classList.toggle("has-tray", show);
+    if (!show) return;
+    const clear = el("button", { type: "button", className: "link", textContent: "Clear" });
+    clear.onclick = () => { compare = []; write(CMP_KEY, compare); syncSaved(); listeners.forEach((fn) => fn("compare")); };
+    t.replaceChildren(
+      el("div", { className: "tray-items" }, ...compare.map((id) => {
+        const p = find(id);
+        const x = el("button", { type: "button", textContent: "×", ariaLabel: `Remove ${p.name} from compare` });
+        x.onclick = () => toggleCompare(id);
+        return el("span", { className: "tray-item", title: p.name }, thumbFor(p), x);
+      })),
+      el("span", { className: "tray-n", textContent: `${compare.length} of 4` }),
+      clear,
+      el("a", { className: "btn sm", href: "compare.html", textContent: "Compare" }));
   }
 
-  // ---------- Smooth scrolling (eased, so header links glide instead of jump) ----------
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const easeInOutCubic = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
-  let scrollRaf = 0;
+  // ---------- Product cards ----------
+  const link = (p) => `product.html?id=${encodeURIComponent(p.id)}`;
 
-  function scrollToY(target, done) {
-    cancelAnimationFrame(scrollRaf);
-    const max = document.documentElement.scrollHeight - innerHeight;
-    const to = Math.max(0, Math.min(target, max));
-    const from = scrollY;
-    const dist = to - from;
-    if (reduceMotion || Math.abs(dist) < 2) { scrollTo(0, to); if (done) done(); return; }
-    const dur = Math.min(1500, Math.max(850, Math.abs(dist) * 0.75));
-    const t0 = performance.now();
-    const cancel = () => { cancelAnimationFrame(scrollRaf); cleanup(); if (done) done(); };
-    const cleanup = () => { removeEventListener("wheel", cancel); removeEventListener("touchstart", cancel); };
-    addEventListener("wheel", cancel, { passive: true });
-    addEventListener("touchstart", cancel, { passive: true });
-    const step = (now) => {
-      const t = Math.min(1, (now - t0) / dur);
-      scrollTo(0, from + dist * easeInOutCubic(t));
-      if (t < 1) scrollRaf = requestAnimationFrame(step);
-      else { cleanup(); if (done) done(); }
-    };
-    scrollRaf = requestAnimationFrame(step);
-  }
-
-  function scrollToEl(node, done) {
-    const header = document.querySelector(".header");
-    const offset = header ? header.offsetHeight : 0;
-    scrollToY(node.getBoundingClientRect().top + scrollY - offset, done);
-  }
-
-  document.addEventListener("click", (e) => {
-    const a = e.target.closest('a[href^="#"]');
-    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    const id = a.getAttribute("href").slice(1);
-    const node = id && id !== "top" ? document.getElementById(id) : null;
-    if (id && id !== "top" && !node) return;
-    e.preventDefault();
-    const cat = a.dataset.cat;
-    if (cat && IS_SHOP) {
-      setCategory(cat, { keepInPlace: false });
-      scrollToEl(resultsTop());
-      return;
-    }
-    if (node) scrollToEl(node); else scrollToY(0);
-    history.replaceState(null, "", node ? `#${id}` : location.pathname + location.search);
-  });
-
-  // ---------- Header: sliding underline that follows the active / hovered link ----------
-  const nav = document.querySelector(".nav");
-  const ink = el("span", { className: "nav-ink" });
-  nav.append(ink);
-  function moveInk(target) {
-    const a = target || nav.querySelector("a.active");
-    if (!a) { ink.style.opacity = "0"; return; }
-    ink.style.opacity = "1";
-    ink.style.width = `${a.offsetWidth}px`;
-    ink.style.transform = `translateX(${a.offsetLeft}px)`;
-  }
-  nav.addEventListener("mouseover", (e) => { const a = e.target.closest("a"); if (a) moveInk(a); });
-  nav.addEventListener("mouseleave", () => moveInk());
-  addEventListener("resize", () => moveInk());
-
-  // ---------- Catalogue ----------
-  function visible() {
-    const q = state.query.trim().toLowerCase();
-    let items = PRODUCTS.filter((p) =>
-      (state.category === "All" || p.category === state.category) &&
-      (!state.brand || p.brand === state.brand) &&
-      (!state.deals || p.discount > 0) &&
-      (!q || `${p.name} ${p.brand || ""} ${p.category} ${p.description}`.toLowerCase().includes(q)));
-    if (state.sort === "discount") items = [...items].sort((a, b) => (b.discount || 0) - (a.discount || 0));
-    if (state.sort === "low") items = [...items].sort((a, b) => a.price - b.price);
-    if (state.sort === "high") items = [...items].sort((a, b) => b.price - a.price);
-    if (state.sort === "name") items = [...items].sort((a, b) => a.name.localeCompare(b.name));
-    return items;
-  }
-
-  // Per-product image size (zoom %), orientation (rotate/flip) and fit, set in the admin panel.
+  // Per-product image size, orientation and fit, set in the admin panel.
   function applyImgStyle(img, p) {
     const z = (p.imgScale || 100) / 100;
     if (p.imgRotate) img.style.rotate = `${p.imgRotate}deg`;
     if (z !== 1 || p.imgFlip) img.style.scale = `${p.imgFlip ? -z : z} ${z}`;
     if (p.imgFit) img.style.objectFit = p.imgFit;
   }
-
-  function mediaFor(p) {
+  function mediaFor(p, { eager = false } = {}) {
     const m = el("div", { className: "media" });
-    if (p.image) {
-      m.classList.add("photo");
-      const img = el("img", { src: p.image, alt: p.name, loading: "lazy" });
-      applyImgStyle(img, p);
-      m.append(img);
-    } else if (placeholderFor(p)) {
-      m.classList.add("ph");
-      m.append(el("img", { src: placeholderFor(p), alt: "", loading: "lazy" }));
-    } else m.innerHTML = artFor(p.category);
+    const src = p.image || placeholderFor(p);
+    if (!src) return html(m, artFor(p.category));
+    const img = el("img", { alt: p.image ? p.name : "", loading: eager ? "eager" : "lazy", decoding: "async", width: 512, height: 512 });
+    m.classList.add(p.image ? "photo" : "ph", "loading");
+    img.onload = img.onerror = () => m.classList.remove("loading");
+    img.src = src;
+    if (p.image) applyImgStyle(img, p);
+    m.append(img);
     return m;
   }
-
   function priceEl(p) {
-    const s = el("div", { className: "price" + (p.was ? " sale" : ""), textContent: money(p.price) });
+    const s = el("div", { className: "price" + (p.was ? " sale" : "") }, el("b", { textContent: money(p.price) }));
     if (p.was) s.append(el("s", { textContent: money(p.was) }));
     return s;
   }
-
-  // Chips are built once so their state can transition; a pill slides behind the selected one.
-  let chipInk = null;
-  function moveChipInk() {
-    if (!chipInk) return;
-    const sel = $("filters").querySelector('[aria-selected="true"]');
-    if (!sel) return;
-    chipInk.style.width = `${sel.offsetWidth}px`;
-    chipInk.style.height = `${sel.offsetHeight}px`;
-    chipInk.style.transform = `translate(${sel.offsetLeft}px, ${sel.offsetTop}px)`;
+  const badgeEls = (p) => el("div", { className: "badges" }, ...badgesFor(p).map(([t, cls]) => el("span", { className: `badge ${cls}`.trim(), textContent: t })));
+  function iconToggle(kind, p) {
+    const wishing = kind === "wish";
+    const b = html(el("button", { type: "button", className: `round ${kind}`, title: wishing ? "Wishlist" : "Compare" }), wishing ? I.heart : I.compare);
+    b.dataset[kind === "wish" ? "wish" : "cmp"] = p.id;
+    b.setAttribute("aria-label", wishing ? `Save ${p.name} to wishlist` : `Compare ${p.name}`);
+    b.setAttribute("aria-pressed", String((wishing ? wish : compare).includes(p.id)));
+    b.onclick = (e) => { e.preventDefault(); (wishing ? toggleWish : toggleCompare)(p.id); };
+    return b;
   }
-  function renderFilters() {
-    const box = $("filters");
-    if (!chipInk) {
-      chipInk = el("span", { className: "chip-ink" });
-      box.append(chipInk, ...["All", ...CATS].map((c) => {
-        const b = el("button", { textContent: c, type: "button" });
-        b.dataset.chip = c;
-        b.setAttribute("role", "tab");
-        b.onclick = () => setCategory(c);
-        return b;
-      }));
-    }
-    box.querySelectorAll("[data-chip]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.chip === state.category)));
-    moveChipInk();
-    document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("active", a.dataset.cat === state.category));
-    if (typeof moveInk === "function") moveInk();
+  function card(p) {
+    const d = details(p);
+    const model = (d.specs.find(([k]) => /^model( no\.?| number)?$/i.test(k)) || [])[1];
+    const quick = el("button", { type: "button", className: "qv-btn", textContent: "Quick view" });
+    quick.onclick = () => openQuick(p);
+    const add = el("button", { type: "button", className: "btn sm add", textContent: "Add to cart" });
+    add.onclick = () => addToCart(p.id, 1);
+    const shot = el("a", { className: "shot", href: link(p), tabIndex: -1 }, mediaFor(p));
+    shot.setAttribute("aria-hidden", "true");
+    return el("article", { className: "card" },
+      el("div", { className: "card-top" }, shot, badgeEls(p), el("div", { className: "card-tools" }, iconToggle("wish", p), iconToggle("cmp", p)), quick),
+      el("div", { className: "info" },
+        el("div", { className: "brand", textContent: p.brand || (p.category === "Other" ? "" : p.category) }),
+        el("h3", {}, el("a", { href: link(p), textContent: p.name })),
+        model ? el("div", { className: "model", textContent: `Model: ${model}` }) : null,
+        priceEl(p),
+        add));
   }
-  addEventListener("resize", () => moveChipInk());
-
-  function cardFor(p, i) {
-      const media = mediaFor(p);
-      if (p.badge) media.append(el("span", { className: "badge" + (isSale(p) ? " sale" : ""), textContent: p.badge }));
-      const add = el("button", { className: "btn sm quick-add", type: "button", textContent: "Add to bag" });
-      add.onclick = (e) => { e.stopPropagation(); addToCart(p.id, 1); };
-      media.append(add);
-      const card = el("article", { className: "card", tabIndex: 0 },
-        media,
-        el("div", { className: "info" },
-          el("div", { className: "cat", textContent: p.brand ? `${p.brand} · ${p.category}` : p.category }),
-          el("h3", { textContent: p.name }),
-          priceEl(p)));
-      card.dataset.id = p.id;
-      card.style.animationDelay = `${Math.min(i, 8) * 35}ms`;
-      card.onclick = () => openQuick(p);
-      card.onkeydown = (e) => { if (e.key === "Enter") openQuick(p); };
-      return card;
-  }
-
-  function renderGrid() {
-    const items = visible();
-    $("result-count").textContent = `${items.length} ${items.length === 1 ? "item" : "items"}`;
-    $("none").hidden = items.length > 0;
-    const pages = Math.max(1, Math.ceil(items.length / PAGE));
-    state.page = Math.min(Math.max(1, state.page), pages);
-    const start = (state.page - 1) * PAGE;
-    $("grid").replaceChildren(...items.slice(start, start + PAGE).map(cardFor));
-    if (pages > 1) $("result-count").textContent = `${(start + 1).toLocaleString("en-IN")}–${Math.min(start + PAGE, items.length).toLocaleString("en-IN")} of ${items.length.toLocaleString("en-IN")}`;
-    renderPager(pages);
-    $("on-sale").checked = state.deals;
-    // "Discount now" belongs to the general view; hide it while a category is chosen.
-    $("deals").hidden = state.category !== "All" || !PRODUCTS.some((p) => p.discount);
-    $("clear-filters").hidden = state.category === "All" && !state.brand && !state.query.trim() && !state.deals;
-    syncUrl();
-  }
-
-  // Page numbers: ‹ 1 … 4 5 6 … 52 ›
-  function renderPager(pages) {
-    const nav = $("pager");
-    nav.hidden = pages <= 1;
-    if (pages <= 1) { nav.replaceChildren(); return; }
-    const p = state.page;
-    const nums = [...new Set([1, p - 1, p, p + 1, pages].filter((n) => n >= 1 && n <= pages))].sort((a, b) => a - b);
-    const go = (n) => {
-      state.page = n;
-      renderGrid();
-      scrollToEl($("result-count").closest(".shop-top"));
-    };
-    const btn = (label, n, { cls = "", aria, disabled = false } = {}) => {
-      const b = el("button", { type: "button", className: `pg ${cls}`.trim(), textContent: label, disabled });
-      if (aria) b.setAttribute("aria-label", aria);
-      if (n === p && !cls) b.setAttribute("aria-current", "page");
-      if (!disabled && n !== p) b.onclick = () => go(n);
-      return b;
-    };
-    const parts = [btn("‹", p - 1, { cls: "pg-nav", aria: "Previous page", disabled: p === 1 })];
-    nums.forEach((n, i) => {
-      if (i && n - nums[i - 1] > 1) parts.push(el("span", { className: "pg-gap", textContent: "…" }));
-      parts.push(btn(String(n), n, { aria: `Page ${n}` }));
-    });
-    parts.push(btn("›", p + 1, { cls: "pg-nav", aria: "Next page", disabled: p === pages }));
-    nav.replaceChildren(...parts);
-  }
-
-  function clearFilters() {
-    state.brand = ""; state.query = ""; state.deals = false; state.page = 1;
-    $("brand").value = ""; $("search").value = "";
-    if (state.category !== "All") setCategory("All"); else swapGrid();
-  }
-
-  // Home page: best sellers first, then the rest of the catalogue.
-  // Home page: one product from each of the biggest categories, best deal first.
-  function renderHome() {
-    const picks = CATS.filter((c) => c !== "Other").slice(0, 8).map((c) => {
-      const pool = PRODUCTS.filter((p) => p.category === c);
-      return [...pool].sort((a, b) => (b.discount || 0) - (a.discount || 0)).find((p) => p.image || placeholderFor(p)) || pool[0];
-    }).filter(Boolean);
-    $("home-grid").replaceChildren(...picks.map(cardFor));
-  }
-
-  // "Discount now": every product with a discount, regardless of the filters below.
-  function renderDeals() {
-    const deals = PRODUCTS.filter((p) => p.discount).sort((a, b) => b.discount - a.discount);
-    const limit = Number($("deals").dataset.limit) || deals.length;
-    // On the shop, "Discount now" only shows for All (also when arriving via shop.html?cat=...).
-    $("deals").hidden = deals.length === 0 || (IS_SHOP && state.category !== "All");
-    $("deals-grid").replaceChildren(...deals.slice(0, limit).map(cardFor));
-  }
-
-  // Grid swap: show the new results at once with a light fade-in (CSS), no long chained animations.
-  function swapGrid() {
-    renderGrid();
-    const grid = $("grid");
-    grid.classList.remove("flip", "fresh");
-    void grid.offsetWidth;  // restart the entrance animation
-    grid.classList.add("fresh");
-  }
-  const resultsTop = () => $("result-count").closest(".shop-top");
-
-  // Switch category. "Discount now" hides at the same moment, and by default the page is
-  // nudged so the category pills stay put on screen instead of jumping when content above changes.
-  function setCategory(c, { keepInPlace = true } = {}) {
-    if (c === state.category) return;
-    const anchor = $("filters");
-    const before = anchor.getBoundingClientRect().top;
-    state.category = c;
-    state.page = 1;
-    if ($("deals")) $("deals").hidden = c !== "All" || !PRODUCTS.some((p) => p.discount);
-    renderFilters();
-    swapGrid();
-    if (keepInPlace) {
-      const shift = anchor.getBoundingClientRect().top - before;
-      if (Math.abs(shift) > 1) scrollBy({ top: shift, behavior: "instant" });
-    }
-  }
-
-  if (IS_SHOP) {
-    let searchTimer = 0;
-    $("search").value = state.query;
-    $("search").addEventListener("input", (e) => {
-      state.query = e.target.value;
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => { state.page = 1; swapGrid(); }, 140);
-    });
-    $("brand").append(...BRANDS.map((b) => el("option", { value: b, textContent: b })));
-    $("brand").hidden = BRANDS.length === 0;
-    $("brand").value = state.brand;
-    $("brand").addEventListener("change", (e) => { state.brand = e.target.value; state.page = 1; swapGrid(); });
-    $("on-sale").addEventListener("change", (e) => { state.deals = e.target.checked; state.page = 1; swapGrid(); });
-    $("sort").value = state.sort;
-    $("sort").addEventListener("change", (e) => { state.sort = e.target.value; state.page = 1; swapGrid(); });
-    $("clear-filters").onclick = clearFilters;
-    $("none-clear").onclick = clearFilters;
-    $("search-btn").onclick = () => scrollToEl($("shop"), () => $("search").focus({ preventScroll: true }));
-    if (location.hash === "#search") requestAnimationFrame(() => $("search").focus());
-  } else {
-    $("search-btn").onclick = () => { location.href = "shop.html#search"; };
-  }
+  const skeletons = (n) => Array.from({ length: n }, () => html(el("div", { className: "card skel" }), "<i></i><b></b><b></b>"));
+  const fill = (node, items) => { node.replaceChildren(...items.map(card)); syncSaved(); };
 
   // ---------- Quick view ----------
-  // One feature per line becomes a bullet list; a single line stays a paragraph.
-  function descEl(text) {
-    const lines = String(text || "").split("\n").map((l) => l.trim()).filter(Boolean);
-    if (lines.length < 2) return el("p", { className: "desc", textContent: lines[0] || "" });
-    return el("ul", { className: "desc desc-list" }, ...lines.map((l) => el("li", { textContent: l })));
-  }
-
   function openQuick(p) {
     let qty = 1;
     const dlg = $("quick");
+    const d = details(p);
     const qtyEl = el("span", { textContent: "1" });
     const minus = el("button", { type: "button", textContent: "−", ariaLabel: "Decrease" });
     const plus = el("button", { type: "button", textContent: "+", ariaLabel: "Increase" });
     minus.onclick = () => { qty = Math.max(1, qty - 1); qtyEl.textContent = qty; };
     plus.onclick = () => { qty += 1; qtyEl.textContent = qty; };
-    const add = el("button", { className: "btn", type: "button", textContent: "Add to bag" });
+    const add = el("button", { className: "btn", type: "button", textContent: "Add to cart" });
     add.onclick = () => { addToCart(p.id, qty); dlg.close(); };
     const close = el("button", { className: "icon qv-close", type: "button", textContent: "×", ariaLabel: "Close" });
     close.onclick = () => dlg.close();
-
-    const specs = el("ul", { className: "specs" }, ...(p.specs || []).map(([k, v]) =>
-      el("li", {}, el("span", { textContent: k }), el("b", { textContent: v, style: "font-weight:500" }))));
-
-    const media = mediaFor(p);
-    if (p.badge) media.append(el("span", { className: "badge" + (isSale(p) ? " sale" : ""), textContent: p.badge }));
-
+    const points = [...d.specs.map(([k, v]) => `${k}: ${v}`), ...d.bullets].slice(0, 6);
     dlg.replaceChildren(el("div", { className: "qv" },
-      media,
+      el("div", { className: "qv-media" }, mediaFor(p, { eager: true }), badgeEls(p)),
       el("div", { className: "qv-body" },
         close,
-        el("div", { className: "cat", textContent: p.category }),
+        el("div", { className: "brand", textContent: p.brand ? `${p.brand} · ${p.category}` : p.category }),
         el("h3", { textContent: p.name }),
-        p.brand ? el("div", { className: "brand", textContent: `Brand: ${p.brand}` }) : null,
         priceEl(p),
-        descEl(p.description),
-        specs,
+        el("ul", { className: "ticks" }, ...points.map((t) => el("li", { textContent: t }))),
+        el("a", { className: "more", href: link(p), textContent: "View full details →" }),
         el("div", { className: "qv-actions" }, el("div", { className: "qty" }, minus, qtyEl, plus), add))));
     if (!dlg.open) {
       try { dlg.showModal(); } catch { return; }  // e.g. another popup is still open
@@ -574,12 +297,213 @@
     }
   }
   $("quick").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
-  // Release the page when the popup closes, however it closes (×, backdrop, Esc, Add to bag).
-  // Watching the "open" attribute is more dependable than the close event alone.
+  // Release the page when the popup closes, however it closes (×, backdrop, Esc, Add to cart).
   let quickLocked = false;
   const releaseQuick = () => { if (quickLocked && !$("quick").open) { quickLocked = false; unlockScroll(); } };
   $("quick").addEventListener("close", releaseQuick);
   new MutationObserver(releaseQuick).observe($("quick"), { attributes: true, attributeFilter: ["open"] });
+
+  // ---------- Search (all words must match) and autocomplete ----------
+  const hay = new Map();
+  const textOf = (p) => {
+    if (!hay.has(p.id)) hay.set(p.id, { top: `${p.name} ${p.brand || ""} ${p.category}`.toLowerCase(), all: `${p.name} ${p.brand || ""} ${p.category} ${p.description}`.toLowerCase() });
+    return hay.get(p.id);
+  };
+  const words = (q) => q.toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = (p, q) => words(q).every((w) => textOf(p).all.includes(w));
+
+  const input = $("q"), box = $("ac");
+  let active = -1;
+  const closeAc = () => { box.hidden = true; active = -1; };
+  function suggest() {
+    const q = input.value.trim();
+    if (q.length < 2) return closeAc();
+    const w = words(q);
+    const top = PRODUCTS.filter((p) => w.every((x) => textOf(p).top.includes(x)));
+    const hits = (top.length ? top : PRODUCTS.filter((p) => matches(p, q))).slice(0, 6);
+    const cats = CATS.filter((c) => c.toLowerCase().includes(q.toLowerCase())).slice(0, 2)
+      .map((c) => el("a", { className: "ac-tag", href: `shop.html?cat=${encodeURIComponent(c)}`, textContent: c }));
+    const brands = BRANDS.filter((b) => b.toLowerCase().startsWith(q.toLowerCase())).slice(0, 3)
+      .map((b) => el("a", { className: "ac-tag", href: `shop.html?brand=${encodeURIComponent(b)}`, textContent: b }));
+    box.replaceChildren(
+      cats.length || brands.length ? el("div", { className: "ac-tags" }, ...cats, ...brands) : "",
+      ...hits.map((p) => el("a", { className: "ac-row", href: link(p) }, thumbFor(p),
+        el("span", {}, el("b", { textContent: p.name }), el("small", { textContent: money(p.price) })))),
+      hits.length ? el("a", { className: "ac-all", href: `shop.html?q=${encodeURIComponent(q)}`, textContent: `See all results for “${q}” →` })
+        : el("p", { className: "ac-none", textContent: `No products match “${q}”.` }));
+    box.hidden = false;
+    active = -1;
+  }
+  input.addEventListener("input", suggest);
+  input.addEventListener("focus", suggest);
+  input.addEventListener("keydown", (e) => {
+    const rows = [...box.querySelectorAll("a")];
+    if (e.key === "Escape") return closeAc();
+    if (box.hidden || !rows.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      active = (active + (e.key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length;
+      rows.forEach((r, i) => r.classList.toggle("on", i === active));
+      rows[active].scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter" && active >= 0) { e.preventDefault(); location.href = rows[active].href; }
+  });
+  $("search-form").addEventListener("submit", (e) => { if (!input.value.trim()) { e.preventDefault(); input.focus(); } });
+  document.addEventListener("click", (e) => { if (!e.target.closest("#search-form")) closeAc(); });
+
+  // ---------- Mega menu (desktop) ----------
+  const mega = $("mega");
+  const catUrl = (cat, extra = "") => `shop.html?cat=${encodeURIComponent(cat)}${extra}`;
+  const withPhoto = (items) => items.filter((p) => p.image);
+  const col = (title, links) => (links.length ? el("div", { className: "mega-col" }, el("h4", { textContent: title }), ...links) : null);
+  const a = (href, textContent) => el("a", { href, textContent });
+  function megaFor(key) {
+    let cols, shots, allHref, allText;
+    if (key === "all") {
+      cols = [col("Categories", CATS.slice(0, 10).map((c) => a(catUrl(c), c))),
+        col("More", CATS.slice(10).map((c) => a(catUrl(c), c))),
+        col("Collections", COLLECTIONS.filter((c) => c.items.length).map((c) => a(`shop.html?c=${c.key}`, c.title)))];
+      shots = withPhoto(featured.concat(collection("offers").items)).slice(0, 2);
+      allHref = "shop.html"; allText = `All ${PRODUCTS.length.toLocaleString("en-IN")} products →`;
+    } else {
+      const items = PRODUCTS.filter((p) => p.category === key);
+      if (!items.length) return null;
+      const brands = [...countBy(items, (p) => p.brand)].sort((x, y) => y[1] - x[1]).slice(0, 7);
+      cols = [col("Shop by type", subsFor(key).map((s) => a(catUrl(key, `&type=${encodeURIComponent(s.name)}`), s.name))),
+        col("Popular brands", brands.map(([b]) => a(catUrl(key, `&brand=${encodeURIComponent(b)}`), b)))];
+      // one mid-priced product from each of the first types, else from the category
+      const middle = (list) => { const s = withPhoto(list).sort((x, y) => x.price - y.price); return s[Math.floor(s.length / 2)]; };
+      shots = [...new Set([...subsFor(key).map((s) => middle(items.filter((p) => s.re.test(p.name)))), middle(items)].filter(Boolean))].slice(0, 3);
+      allHref = catUrl(key); allText = `All ${key} (${items.length}) →`;
+    }
+    return el("div", { className: "wrap mega-in" }, ...cols,
+      el("div", { className: "mega-shots" }, ...shots.map((p) => el("a", { href: link(p) }, mediaFor(p), el("span", { textContent: p.name })))),
+      el("a", { className: "mega-all", href: allHref, textContent: allText }));
+  }
+  let megaTimer = 0, megaKey = "";
+  const closeMega = () => { mega.hidden = true; megaKey = ""; };
+  function openMega(key) {
+    if (!matchMedia("(hover: hover) and (min-width: 1000px)").matches) return;
+    if (!key) return closeMega();
+    if (key !== megaKey) {
+      const content = megaFor(key);
+      if (!content) return closeMega();
+      mega.replaceChildren(content);
+      megaKey = key;
+    }
+    mega.hidden = false;
+  }
+  const catnav = $("catnav");
+  catnav.addEventListener("mouseover", (e) => {
+    const t = e.target.closest(".catnav > .wrap > a");
+    clearTimeout(megaTimer);  // moving within the menu keeps it open
+    if (t) megaTimer = setTimeout(() => openMega(t.dataset.menu), megaKey ? 60 : 160);
+  });
+  catnav.addEventListener("mouseleave", () => { clearTimeout(megaTimer); megaTimer = setTimeout(closeMega, 200); });
+  catnav.addEventListener("focusin", (e) => { const t = e.target.closest(".catnav > .wrap > a"); if (t) openMega(t.dataset.menu); });
+  catnav.addEventListener("focusout", (e) => { if (!catnav.contains(e.relatedTarget)) closeMega(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMega(); });
+  const here = new URLSearchParams(location.search).get("cat");
+  catnav.querySelectorAll(".wrap > a").forEach((n) => {
+    const u = new URL(n.href);
+    const isHere = (n.dataset.menu && n.dataset.menu === here) || (u.pathname === location.pathname && !location.search && !u.hash);
+    if (isHere && !/index\.html$|\/$/.test(u.pathname)) n.setAttribute("aria-current", "page");
+  });
+
+  // ---------- Mobile menu ----------
+  const mnav = $("mnav");
+  const group = (title, links, open) => el("details", { open }, el("summary", { textContent: title }), ...links);
+  const mclose = el("button", { type: "button", className: "icon", textContent: "×", ariaLabel: "Close menu" });
+  mnav.append(
+    el("div", { className: "mnav-head" }, el("strong", { textContent: "Menu" }), mclose),
+    el("div", { className: "mnav-body" },
+      group("Categories", [a("shop.html", "All products"), ...CATS.map((c) => a(catUrl(c), c))], true),
+      group("Collections", COLLECTIONS.filter((c) => c.items.length).map((c) => a(`shop.html?c=${c.key}`, c.title))),
+      a("services.html", "IT services"), a("index.html#about", "About us"),
+      a("wishlist.html", "Wishlist"), a("compare.html", "Compare products")));
+  function setMenu(open) {
+    if (open === mnav.classList.contains("open")) return;
+    mnav.classList.toggle("open", open);
+    mnav.setAttribute("aria-hidden", String(!open));
+    $("menu-btn").setAttribute("aria-expanded", String(open));
+    $("overlay").classList.toggle("open", open);
+    if (open) { lockScroll(); mclose.focus({ preventScroll: true }); } else unlockScroll();
+  }
+  $("menu-btn").onclick = () => setMenu(true);
+  mclose.onclick = () => setMenu(false);
+  mnav.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+
+  // ---------- Account (Google sign-in, see auth.js) ----------
+  if (window.MANSA_GOOGLE_CLIENT_ID) {
+    $("acct").hidden = false;
+    const menu = $("acct-menu"), btn = $("account-btn");
+    const user = () => (window.MansaUser ? window.MansaUser() : null);
+    const label = () => { const u = user(); $("account-label").textContent = u ? String(u.name || "Account").split(" ")[0] : "Sign in"; btn.classList.toggle("signed", Boolean(u)); };
+    btn.addEventListener("click", () => {
+      const u = user();  // guests are stopped by auth.js first, which signs them in and clicks again
+      if (!u) return;
+      label();
+      const out = el("button", { type: "button", className: "link", textContent: "Sign out" });
+      out.onclick = () => { try { localStorage.removeItem("mansa-google-user"); } catch {} menu.hidden = true; label(); };
+      menu.replaceChildren(el("b", { textContent: u.name || "" }), el("small", { textContent: u.email || "" }), a("wishlist.html", "My wishlist"), out);
+      menu.hidden = !menu.hidden;
+    });
+    document.addEventListener("click", (e) => { if (!e.target.closest("#acct")) menu.hidden = true; });
+    setTimeout(label, 0);  // auth.js loads after this file
+  }
+
+  // ---------- Company details in the top bar and footer ----------
+  const tel = `tel:${STORE.phone.replace(/[^+\d]/g, "")}`;
+  const waLink = (text) => `https://wa.me/${STORE.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+  const offers = collection("offers").items.length;
+  const messages = [
+    offers ? `<a href="shop.html?c=offers">Special offers on ${offers.toLocaleString("en-IN")} products →</a>` : "",
+    `<span>Order on WhatsApp: delivery or pick-up in ${esc(STORE.area || "store")}</span>`,
+    `<a href="services.html">CCTV, networking and repair: ask for a quote →</a>`,
+  ].filter(Boolean);
+  $("announce").innerHTML = `<div class="wrap">
+      <span class="tb-side">${esc(STORE.hours)}</span>
+      <span class="tb-msg" id="tb-msg">${messages[0]}</span>
+      <a class="tb-side" href="${tel}">${esc(STORE.phone)}</a></div>`;
+  if (messages.length > 1) {
+    let m = 0;
+    setInterval(() => { if (document.hidden) return; m = (m + 1) % messages.length; $("tb-msg").innerHTML = messages[m]; }, 5000);
+  }
+  $("hdr-call").href = tel;
+  $("legal").textContent = `© ${new Date().getFullYear()} ${STORE.legalName}`;
+  $("foot-legal").textContent = STORE.legalName;
+  $("foot-tagline").textContent = STORE.tagline || "";
+  $("pickup-label").textContent = `Pick up in ${STORE.area || "store"}`;
+  // Placeholder addresses (name@something.test) are never shown to customers.
+  if (STORE.email && !/\.(test|example|invalid|local)$/i.test(STORE.email)) {
+    $("email-link").hidden = false;
+    $("email-link").href = `mailto:${STORE.email}`;
+    $("email-link").textContent = STORE.email;
+  }
+  const socials = [["facebook", "Facebook"], ["instagram", "Instagram"]].filter(([k]) => STORE[k]);
+  $("socials").hidden = !socials.length;
+  $("socials").replaceChildren(...socials.map(([k, text]) => el("a", { href: STORE[k], target: "_blank", rel: "noopener", textContent: `${text} ↗` })));
+  $("wa-link").href = waLink();
+  $("phone").href = tel;
+  $("phone").textContent = STORE.phone;
+  $("address").textContent = STORE.address;
+  $("hours").textContent = `${STORE.hours} (closed ${STORE.closedDay})`;
+  $("directions").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${STORE.legalName || STORE.name} ${STORE.address}`)}`;
+  // Open / closed indicator, evaluated in Nepal time
+  (() => {
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kathmandu", weekday: "short", hour: "numeric", hour12: false })
+      .formatToParts(new Date()).reduce((o, x) => (o[x.type] = x.value, o), {});
+    const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(parts.weekday);
+    const hour = Number(parts.hour) % 24;
+    const { days, open, close } = STORE.schedule;
+    const isOpen = days.includes(day) && hour >= open && hour < close;
+    $("open-status").textContent = isOpen ? "Open now" : "Closed now";
+    $("open-status").classList.add(isOpen ? "open" : "closed");
+  })();
+  const hdr = $("hdr");
+  const onScroll = () => hdr.classList.toggle("scrolled", scrollY > 8);
+  addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---------- Bag ----------
   const EASE_OUT = "cubic-bezier(.22, 1, .36, 1)";
@@ -592,7 +516,7 @@
   function addToCart(id, n, { silent = false } = {}) {
     cart[id] = (cart[id] || 0) + n;
     save(); renderCart();
-    if (!silent) toast(`${find(id).name} added to bag`);
+    if (!silent) toast(`Added to cart: ${find(id).name}`);
   }
   function setQty(id, q) {
     if (q <= 0) delete cart[id]; else cart[id] = q;
@@ -619,7 +543,7 @@
       thumbFor(p),
       el("div", { className: "meta" },
         el("div", { className: "top" },
-          el("div", {}, el("div", { className: "name", textContent: p.name }), el("div", { className: "cat", textContent: p.category })),
+          el("div", {}, el("a", { className: "name", href: link(p), textContent: p.name }), el("div", { className: "cat", textContent: p.category })),
           rm),
         el("div", { className: "bottom" },
           el("div", { className: "qty" }, minus, qtyEl, plus),
@@ -721,7 +645,7 @@
     };
     return [
       el("h4", { textContent: "Complete your installation" }),
-      el("p", { className: "kit-sub", textContent: "Everything else you'll need, picked to fit what's in your bag. We'll double-check it before installing." }),
+      el("p", { className: "kit-sub", textContent: "Everything else you'll need, picked to fit what's in your cart. We'll double-check it before installing." }),
       ...groups.flatMap((g) => [el("div", { className: "kit-group", textContent: g.title }), ...g.items.map(row)]),
       addAll,
     ];
@@ -742,11 +666,11 @@
   function renderEmpty() {
     const picks = topDeals().slice(0, 3);
     const shopBtn = el("button", { className: "btn", type: "button", textContent: "Browse the shop" });
-    shopBtn.onclick = () => { closeCart(); scrollToEl($("shop")); };
-    const sg = el("section", { className: "suggest" }, el("h4", { textContent: "Popular right now" }), ...picks.map(miniRow));
+    shopBtn.onclick = () => { location.href = "shop.html"; };
+    const sg = el("section", { className: "suggest" }, el("h4", { textContent: "Deals you might like" }), ...picks.map(miniRow));
     const art = el("div", { className: "bag-art" });
     art.innerHTML = WA_ICON;
-    $("bag-empty").replaceChildren(art, el("h3", { textContent: "Your bag is empty" }),
+    $("bag-empty").replaceChildren(art, el("h3", { textContent: "Your cart is empty" }),
       el("p", { textContent: "Add something and it will show up here." }), shopBtn, sg);
   }
 
@@ -835,9 +759,9 @@
   }
   $("open-cart").onclick = openCart;
   $("close-cart").onclick = closeCart;
-  $("overlay").onclick = closeCart;
+  $("overlay").onclick = () => { closeCart(); setMenu(false); };
   $("order-note").addEventListener("input", (e) => { orderNote = e.target.value; });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("drawer").classList.contains("open")) closeCart(); });
+  document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if ($("drawer").classList.contains("open")) closeCart(); setMenu(false); });
 
   let toastTimer;
   function toast(msg, action) {
@@ -921,7 +845,7 @@
       save(); renderCart();
       clearing = false;
       $("clear-bag").disabled = false;
-      toast("Bag cleared", {
+      toast("Cart cleared", {
         label: "Undo",
         onClick: () => { cart = snapshot.cart; orderNote = snapshot.note; $("order-note").value = orderNote; save(); renderCart(); },
       });
@@ -994,54 +918,22 @@
     form.reset(); dialog.close();
   };
 
-  // ---------- Hero 3D tilt: eases toward the pointer, idles gently on touch ----------
-  (function heroTilt() {
-    const band = document.querySelector(".hero-band");
-    const scene = $("scene");
-    if (!band || !scene || reduceMotion) return;
-    const MAX = 11; // degrees
-    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, visible = true;
-
-    const frame = () => {
-      cx += (tx - cx) * 0.08;
-      cy += (ty - cy) * 0.08;
-      scene.style.setProperty("--rx", `${(-cy * MAX).toFixed(2)}deg`);
-      scene.style.setProperty("--ry", `${(cx * MAX).toFixed(2)}deg`);
-      scene.style.setProperty("--lx", `${(cx * 40).toFixed(1)}px`);
-      scene.style.setProperty("--ly", `${(cy * 40).toFixed(1)}px`);
-      raf = visible ? requestAnimationFrame(frame) : 0;
-    };
-    const start = () => { if (!raf) raf = requestAnimationFrame(frame); };
-
-    band.addEventListener("pointermove", (e) => {
-      if (e.pointerType === "touch") return;
-      const r = scene.getBoundingClientRect();
-      tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (innerWidth / 2)));
-      ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (innerHeight / 2)));
-    });
-    band.addEventListener("pointerleave", () => { tx = 0; ty = 0; });
-
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) start(); }).observe(band);
-    }
-    start();
-  })();
-
-  if (IS_SHOP) {
-    renderFilters();
-    renderGrid();
-  } else {
-    renderHome();
-  }
-  renderDeals();
+  // ---------- Start the page ----------
+  const M = {
+    STORE, PRODUCTS, CATS, BRANDS, COLLECTIONS, collection, featured, condition, data,
+    $, el, html, money, esc, find, off, details, link, matches, subsFor, waLink, tel,
+    card, fill, skeletons, mediaFor, thumbFor, priceEl, badgeEls, iconToggle, openQuick,
+    addToCart, openCart, toast, recent, markSeen, syncSaved, toggleCompare, toggleWish,
+    wishlist: () => wish.map(find), compareList: () => compare.map(find), onSaved: (fn) => listeners.push(fn),
+    checkout: () => $("checkout-btn").click(),  // goes through the same sign-in check as the cart button
+    heroImage: data.heroImage || "",
+  };
   renderCart();
-  moveInk();
-  if (IS_SHOP) {
-    moveChipInk();
-    $("grid").classList.add("flip");
+  syncSaved();
+  if (window.MansaPage) window.MansaPage(M);
+  // Content is drawn after loading, so jump to #section links once it is there.
+  if (location.hash.length > 1) {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target) requestAnimationFrame(() => target.scrollIntoView({ behavior: "instant" }));
   }
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    nav.classList.add("ready");
-    if (IS_SHOP) $("filters").classList.add("ready");
-  }));
 })();

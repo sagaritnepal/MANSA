@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7HQKT0V2LY"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-7HQKT0V2LY');
+  </script>
+  <title>Wishlist — Mansa Technology</title>
+  <meta name="description" content="Wishlist at Mansa Technology.">
+  <meta name="theme-color" content="#08142e">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/favicon-192.png">
+  <link rel="apple-touch-icon" href="images/favicon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="storefront.css?v=20261208">
+  <meta name="robots" content="noindex">
+<!-- Jageer: website visits and leads -->
+<script>
+(function(){
+var U="https://ywapfmvcvqprfcdcopfp.supabase.co/rest/v1/rpc/",K="sb_publishable_8vKgyGEiWTYGoK3zohL7xQ_oq6RwKzV",S="527b7c3cee3142a58af470d6202fdb3d";
+function post(f,b){try{fetch(U+f,{method:"POST",keepalive:true,headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify(b)})}catch(e){}}
+var v="";try{v=localStorage.getItem("jageer_vid")||"";if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("jageer_vid",v)}}catch(e){}
+var dev=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?"mobile":"desktop",last="";
+function ref(){try{var r=document.referrer;return r&&new URL(r).host!==location.host?r:""}catch(e){return ""}}
+function visit(){if(location.pathname===last)return;last=location.pathname;post("track_website_visit",{p_key:S,p_visitor:v,p_path:location.pathname,p_referrer:ref(),p_device:dev})}
+visit();
+var ps=history.pushState;history.pushState=function(){ps.apply(this,arguments);setTimeout(visit,0)};addEventListener("popstate",visit);
+document.addEventListener("submit",function(e){var f=e.target,d={},n="",p="",m="",em="",i,el,k,val;if(!f||!f.elements)return;
+for(i=0;i<f.elements.length;i++){el=f.elements[i];k=(el.name||el.id||"").toLowerCase();val=String(el.value||"").trim();
+if(!k||!val||/password|hidden|file|submit|button|reset/.test(el.type)||((el.type==="checkbox"||el.type==="radio")&&!el.checked)||/pass|card|cvv|otp|token|csrf|captcha|nonce/.test(k))continue;
+d[el.name||el.id]=val.slice(0,1000);
+if(el.type==="email"||/mail/.test(k)){if(!em)em=val}
+else if(el.type==="tel"||/phone|mobile|tel|whatsapp|number/.test(k)){if(!p)p=val}
+else if(/name/.test(k)&&!/company|business|user/.test(k)){n=n?n+" "+val:val}
+else if(el.tagName==="TEXTAREA"||/message|msg|comment|enquiry|inquiry|query|detail|requirement/.test(k)){m=m?m+" | "+val:val}}
+if(n||p||em||m)post("submit_website_lead",{p_key:S,p_name:n,p_phone:p,p_email:em,p_message:m,p_page:location.pathname,p_fields:d})},true);
+})();
+</script>
+</head>
+<body data-page="wishlist">
+  <div id="site-header"></div>
+
+  <main id="main">
+    <div class="wrap page-pad">
+      <div class="shop-head"><h1>Your Wishlist</h1><p>Saved on this device.</p></div>
+      <div id="saved"></div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="config.js?v=20261208"></script>
+  <script src="data.js?v=20261208"></script>
+  <script src="products.js?v=20261208"></script>
+  <script src="install.js?v=20261208"></script>
+  <script src="layout.js?v=20261208"></script>
+  <script src="saved.js?v=20261208"></script>
+  <script src="app.js?v=20261208"></script>
+  <script src="auth.js?v=20261208"></script>
+  <script src="chat.js?v=20261208"></script>
+</body>
+</html>

@@ -4,7 +4,7 @@
   const ID = window.MANSA_GOOGLE_CLIENT_ID;
   if (!ID) return;
   const KEY = "mansa-google-user";
-  const GATED = "#checkout-btn, .hc-btn, .hc-hint";
+  const GATED = "#checkout-btn, #account-btn, .hc-btn, .hc-hint";
   const read = () => { try { const u = JSON.parse(localStorage.getItem(KEY)); return u && u.exp * 1000 > Date.now() ? u : null; } catch { return null; } };
   const jwt = (t) => JSON.parse(decodeURIComponent(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")).split("").map((c) => "%" + c.charCodeAt(0).toString(16).padStart(2, "0")).join("")));
   window.MansaUser = read;
@@ -25,7 +25,7 @@
     const card = document.createElement("div"); card.className = "ga-card";
     card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "Sign in");
     const h = document.createElement("h2"); h.textContent = "Sign in to continue";
-    const p = document.createElement("p"); p.textContent = "Please sign in with Google to chat with Hanuman or place an order.";
+    const p = document.createElement("p"); p.textContent = "Please sign in with Google to continue: for your account, the chat or an order.";
     const slot = document.createElement("div"); slot.className = "ga-btn";
     const x = document.createElement("button"); x.type = "button"; x.className = "ga-x"; x.textContent = "Not now";
     card.append(h, p, slot, x); wrap.appendChild(card); document.body.appendChild(wrap);
