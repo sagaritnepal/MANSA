@@ -8,10 +8,10 @@ window.STORE = {
   tagline: "IT solutions and service provider, Jorpati, Kathmandu",
   phone: "+977 984-1834789",
   address: "Jorpati-Sundarijal Bus Station, Kathmandu 44600, Nepal",
-  hours: "Sunday to Friday, 10:00 AM to 6:00 PM",
-  closedDay: "Saturday",
+  hours: "Every day, 10:00 AM to 6:00 PM",
+  closedDay: "",
   // Opening schedule used for the "Open now" indicator (Nepal time, 0 = Sunday)
-  schedule: { days: [0, 1, 2, 3, 4, 5], open: 10, close: 18 },
+  schedule: { days: [0, 1, 2, 3, 4, 5, 6], open: 10, close: 18 },
 };
 
 // The product catalogue now lives in store.json and is managed from admin.html.

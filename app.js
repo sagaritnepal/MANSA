@@ -486,7 +486,7 @@
   $("phone").href = tel;
   $("phone").textContent = STORE.phone;
   $("address").textContent = STORE.address;
-  $("hours").textContent = `${STORE.hours} (closed ${STORE.closedDay})`;
+  $("hours").textContent = STORE.closedDay ? `${STORE.hours} (closed ${STORE.closedDay})` : STORE.hours;
   $("directions").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${STORE.legalName || STORE.name} ${STORE.address}`)}`;
   // Open / closed indicator, evaluated in Nepal time
   (() => {

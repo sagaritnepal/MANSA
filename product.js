@@ -13,6 +13,7 @@ window.MansaPage = (M) => {
     return;
   }
   M.markSeen(p.id);
+  if (!document.querySelector('link[rel="canonical"]')) document.head.append(el("link", { rel: "canonical", href: `https://mansa.com.np/product.html?id=${encodeURIComponent(p.id)}` }));
   const d = M.details(p);
   const cond = M.condition[p.id];
   document.title = `${p.name} — Mansa Technology`;

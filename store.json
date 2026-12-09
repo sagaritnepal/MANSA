@@ -1893,46 +1893,6 @@
       "image": "images/products/p49768.jpg"
     },
     {
-      "id": "p49824",
-      "name": "Apple USB-C Power Adapter 20W",
-      "category": "Accessories",
-      "brand": "Apple",
-      "price": 4500,
-      "description": "",
-      "discount": 6.666667,
-      "image": "images/products/p49824.png",
-      "specs": [
-        [
-          "Power Output",
-          "20W"
-        ],
-        [
-          "Port Type",
-          "USB-C"
-        ],
-        [
-          "Compatibility",
-          "iPhone, iPad, and other USB-C devices"
-        ],
-        [
-          "Charging Speed",
-          "Fast charging for compatible devices"
-        ],
-        [
-          "Dimensions",
-          "Compact and lightweight"
-        ],
-        [
-          "Weight",
-          "Approximately 0.2 lbs (approx. 0.09 kg)"
-        ],
-        [
-          "Included Cable",
-          "Not included; sold separately"
-        ]
-      ]
-    },
-    {
       "id": "p49992",
       "name": "Logitech MK240 NANO Mouse & Keyboard Combo",
       "category": "Accessories",
@@ -8520,15 +8480,6 @@
       "image": "images/products/p46487.jpg"
     },
     {
-      "id": "p46519",
-      "name": "Corsair Desktop RAM 16GB DDR4 LPX Gaming (3200C16)",
-      "category": "PC Components",
-      "brand": "Corsair",
-      "price": 22500,
-      "description": "Each Vengeance LPX module is built with a pure aluminum heatspreader for faster heat dissipation and cooler operation\nEach IC is individually screened for performance potential. Available in multiple colors to match your motherboard, your components, or just your style\nVengeance LPX is optimized and compatibility tested for the latest Intel 100 Series motherboards and offers higher frequencies, greater bandwidth, and lower power consumption\nThe Vengeance LPX module height is carefully designed to fit smaller spaces\nXMP 2.0 support for trouble-free automatic overclocking; SPD Latency: 15-15-15-36",
-      "image": "images/products/p46519.jpg"
-    },
-    {
       "id": "p46520",
       "name": "Corsair Desktop RAM 16GB DDR4 LPX Gaming (3200C16)",
       "category": "PC Components",
@@ -9021,24 +8972,6 @@
       "price": 4000,
       "description": "5 Heat-Pipes Technology\nCompatible with Intel (LGA115X/1200/1700/1366) and AMD (AM4) platforms\nCooling Type: Air\nDurable Build\nInstallation: Vertical and standard mounting options\nQuiet Operation\nTower Design",
       "image": "images/products/p49883.jpg"
-    },
-    {
-      "id": "p49974",
-      "name": "Transcend Desktop Ram 8GB DDR4 (3200Mhz)",
-      "category": "PC Components",
-      "brand": "Transcend",
-      "price": 8500,
-      "description": "Type: DDR4\nDIMM Type: Unbuffered Long-DIMM\nSpeed: 3200 MHz\nCAS Latency: CL22\nCapacity: 8GB",
-      "image": "images/products/p49974.jpg"
-    },
-    {
-      "id": "p49975",
-      "name": "Transcend Desktop Ram 16GB DDR4 (3200Mhz)",
-      "category": "PC Components",
-      "brand": "Transcend",
-      "price": 14500,
-      "description": "Type: DDR4\nDIMM Type: Unbuffered Long-DIMM\nSpeed: 3200 MHz\nCAS Latency: CL22\nCapacity: 16GB",
-      "image": "images/products/p49975.jpg"
     },
     {
       "id": "p50170",
@@ -12176,15 +12109,6 @@
       "price": 1739,
       "description": "Bluetooth speaker with over 10M of range\n5-6 Hrs of play time\nHigh quality Speakers\nUSB Charging Socket",
       "image": "images/products/p40558.jpg"
-    },
-    {
-      "id": "p40595",
-      "name": "Apple AirPods (3rd Generation) With MagSafe Charging Case",
-      "category": "Audio",
-      "brand": "Apple",
-      "price": 31500,
-      "description": "patial audio with dynamic head tracking\nAdaptive EQ for personalized sound\nErgonomic design with force sensor control\nIPX4 sweat & water resistance\nBattery: 6H per charge, 30H with case\nHands-free Siri activation\nSeamless Apple device switching\nAudio sharing between AirPods",
-      "image": "images/products/p40595.jpg"
     },
     {
       "id": "p40627",
@@ -15748,15 +15672,6 @@
       "image": "images/products/p44852.jpg"
     },
     {
-      "id": "p44915",
-      "name": "SanDisk Extreme Pro SDXC UHS-I SD Card (170mb/s)",
-      "category": "Storage",
-      "brand": "SanDisk",
-      "price": 6500,
-      "description": "Up to 170MB/s read speed\n90MB/s write speeds\nFull HD Ready\nDurable Design\nV30 Video Speed Class",
-      "image": "images/products/p44915.jpg"
-    },
-    {
       "id": "p44919",
       "name": "Seagate 1TB AV Surveillance HDD Internal (ST1000VX005)",
       "category": "Storage",
@@ -16945,16 +16860,6 @@
       "image": "images/products/p48844.jpg"
     },
     {
-      "id": "p49178",
-      "name": "Apple MacBook Air M2 13.6/8GB RAM+256GB SSD -Starlight",
-      "category": "Apple",
-      "brand": "Apple",
-      "price": 162000,
-      "description": "Apple M2 chip with 8‑core CPU, 8‑core GPU, 16‑core Neural Engine\n8GB unified memory\n256GB SSD storage\n13.6-inch Liquid Retina display with True Tone\n1080p FaceTime HD camera\nMagSafe 3 charging port\nTwo Thunderbolt / USB 4 ports\n30W USB-C Power Adapter\nBacklit Magic Keyboard with Touch ID",
-      "discount": 29.012963,
-      "image": "images/products/p49178.jpg"
-    },
-    {
       "id": "p49512",
       "name": "WiWU SC5000A Snap Cube Magnetic Wireless Power Bank",
       "category": "Apple",
@@ -16981,16 +16886,6 @@
       "description": "Apple M1 chip with 8‑core CPU, 7‑core GPU, 16‑core Neural Engine\n8GB unified memory\n256GB SSD storage\n13-inch Retina display with True Tone\nTwo Thunderbolt / USB 4 ports\n30W USB-C Power Adapter\nBacklit Magic Keyboard with Touch ID - US English",
       "discount": 5.459509,
       "image": "images/products/p49684.jpg"
-    },
-    {
-      "id": "p49972",
-      "name": "Apple MacBook Air M1 13-Inch 8GB RAM + 256GB SSD - Silver",
-      "category": "Apple",
-      "brand": "Apple",
-      "price": 109900,
-      "description": "Brand Apple\nModel Name MacBook Air\nScreen Size 13.3 Inches\nColor Silver\nHard Disk Size 256 GB\nRam Memory Installed Size 8 GB\nOperating System Mac OS\nSpecial Feature Backlit Keyboard\nGraphics Card Description Integrated",
-      "discount": 5.459509,
-      "image": "images/products/p49972.jpg"
     },
     {
       "id": "p50045",
@@ -19716,9 +19611,9 @@
       "name": "EZVIZ DL05 Smart Fingerprint Door Lock",
       "category": "Appliances",
       "brand": "EZVIZ",
-      "price": 19428,
+      "price": 21821,
       "description": "Multiple Unlock Methods\nEasy Control via EZVIZ App\nReal-Time Mobile Alerts\nSupports Temporary Access Codes\nSupports Anti-Peeping Codes\nSupports Child Safety Lock\nBuilt-In Electronic Doorbell\nAnti-Tamper Alarm\nWeatherproof Design¹\nSupports Emergency Power Supply\nLow-Battery Warning Signal\nSmart Integration with EZVIZ Cameras²",
-      "discount": 3.675108,
+      "discount": 14.238578,
       "image": "images/products/p51442.jpg"
     },
     {
@@ -19853,9 +19748,9 @@
       "name": "EZVIZ H5 POE 2K (CS-H5-R201-1H3EKFL) 3MP Smart Home Camera",
       "category": "Appliances",
       "brand": "EZVIZ",
-      "price": 6243,
+      "price": 7169,
       "description": "2K Resolution\nIP67 Weatherproof Design\nAI-Powered Human / Vehicle Shape Detection\nColor Night Vision\nActive Defense with Siren and Strobe Light\nSupports MicroSD Card (Up to 512 GB) & EZVIZ CloudPlay Storage\nSmart Integration with Google Assistant & Amazon Alexa\nTwo-Way Talk\nPower Over Ethernet",
-      "discount": 11.901329,
+      "discount": 23.280792,
       "image": "images/products/p52078.jpg"
     },
     {
@@ -20658,9 +20553,9 @@
       "name": "Ezviz H3C (CS-H3C-R100-1K3WKFL) 3MP Color Wi-Fi Smart Home Camera",
       "category": "CCTV & Security",
       "brand": "EZVIZ",
-      "price": 9499,
+      "price": 8596,
       "description": "3 MP Camera\nColor Night Vision\nIP67 Weatherproof Design\nAI-Powered Human Shape Detection\nH.265 Video Technology\nAudio Pick-Up\nActive Defense with Strobe Light\nSupports MicroSD Card¹ (Up to 512 GB)",
-      "discount": 10.001053,
+      "discount": 0.546766,
       "image": "images/products/p50062.jpg"
     },
     {
@@ -20668,9 +20563,9 @@
       "name": "EZVIZ H1C (CS-H1C) 1080P Smart Home Camera",
       "category": "CCTV & Security",
       "brand": "EZVIZ",
-      "price": 3449,
+      "price": 3911,
       "description": "1080p Resolution\n108° Wide-Angle Lens\nIR Night Vision Up to 10 m (32 ft)\nMotion Detection\nThree Sound-Alert Modes\nSleep Mode for Privacy Protection\nTwo-Way Talk\nInstall with Magnetic Base\nSmart Integration with Google Assistant & Amazon Alexa¹\nSupports MicroSD Card (Up to 512 GB) & EZVIZ CloudPlay Storage²",
-      "discount": 10.002899,
+      "discount": 20.634109,
       "image": "images/products/p50172.jpg"
     },
     {
@@ -20678,9 +20573,9 @@
       "name": "EZVIZ BM1 (CS-BM1) 1080P, Smart Home Battery Camera",
       "category": "CCTV & Security",
       "brand": "EZVIZ",
-      "price": 14189,
+      "price": 16294,
       "description": "Crying Detection\nOut-of-Crib Alerts\nBaby Activity Detection (Powered by human-shape algorithm)\nAuto-Play Soothing Music\nAll-Night Battery1 (2,000 mAh)\nClear Night Vision Without Visible Red Light\nView From Anywhere with 1080p FHD\nHear and Talk\nEasy Setup\nSmart Integration with Google Assistant & Amazon Alexa²\nSupports MicroSD Cards (Up to 256 GB) & EZVIZ Cloud Storage³\nStrict Data & Privacy Protection",
-      "discount": 11.205864,
+      "discount": 22.677059,
       "image": "images/products/p50173.jpg"
     },
     {
@@ -20698,9 +20593,9 @@
       "name": "EZVIZ H8C (CS-H8c-R200-1K3KFL4GA) 3MP, 4G Smart Wifi Camera",
       "category": "CCTV & Security",
       "brand": "EZVIZ",
-      "price": 8621,
+      "price": 9450,
       "description": "Supports 4G Network Connectivity¹\n2K Resolution\nPanoramic View\nAI-Powered Human / Vehicle Shape Detection\nAuto-Tracking\nTwo-Way Talk\nColor Night Vision\nActive Defense with Siren and Strobe Light²\nWeatherproof Design\nSmart Integration with Google Assistant & Amazon Alexa³\nH.265 Video Technology⁴\nSupports MicroSD Card (Up to 512 GB) & EZVIZ CloudPlay Storage⁵",
-      "discount": 16.494606,
+      "discount": 23.820106,
       "image": "images/products/p50637.jpg"
     },
     {
@@ -20708,9 +20603,9 @@
       "name": "EZVIZ CB3 (CS-CB3) 1080P, Smart Home Battery Camera (120 Day)",
       "category": "CCTV & Security",
       "brand": "EZVIZ",
-      "price": 12696,
+      "price": 11392,
       "description": "1080p Resolution Up to 120 Days of Battery Life¹ (5200 mAh)\nSmart Human Motion Detection Color Night Vision\nWeatherproof Design Active Defense with Siren and Strobe Light\nTwo-Way Talk Customizable Voice Alerts H.265 Video Technology\nSmart Integration with Google Assistant & Amazon Alexa-enabled device Works with EZVIZ Solar Panel² for Battery Charging Supports MicroSD Card (Up to 256 GB) & EZVIZ Cloud Storage³",
-      "discount": 10.680529,
+      "discount": 0.456461,
       "image": "images/products/p50685.jpg"
     },
     {
@@ -20718,9 +20613,9 @@
       "name": "EZVIZ H8 Pro (CS-H8) 3MP, 2K Smart Home Camera",
       "category": "CCTV & Security",
       "brand": "EZVIZ",
-      "price": 10786,
+      "price": 12533,
       "description": "2K Resolution\nColor Night Vision\n360° Panoramic Coverage\nAI-Powered Human / Vehicle Shape Detection\nAuto-Tracking\nOne-Click Return to Pre-Set Directions\nActive Defense with Siren and Strobe Light\nTwo-Way Talk\nWeatherproof Design\nH.265 Video Technology\nSupports MicroSD Card¹(Up to 512 GB)\nSupports EZVIZ CloudPlay Storage²",
-      "discount": 12.395698,
+      "discount": 24.607037,
       "image": "images/products/p50686.jpg"
     },
     {
@@ -20748,18 +20643,20 @@
       "name": "EZVIZ H7C Dual 2K⁺ (CS-H7c-R100-8G44WF) Dual-Lens Pan & Tilt Wi-Fi Camera",
       "category": "CCTV & Security",
       "brand": "EZVIZ",
-      "price": 7899,
+      "price": 9125,
       "description": "2K⁺ & 2K⁺ Dual Lenses\nPanoramic View\nPatrol Mode\nSmart Color Night Vision\nSmart Human Shape Detection\nAuto-Zoom Tracking\nLoud Noise Detection\nTwo-Way Calling\nSleep Mode for Privacy Protection\nH.265 Video Technology\nSupports 2.4 / 5 GHz Dual-Band Wi-Fi¹\nSupports MicroSD Card (Up to 512 GB) & EZVIZ CloudPlay Storage²",
-      "image": "images/products/p50820.jpg"
+      "image": "images/products/p50820.jpg",
+      "discount": 13.435616
     },
     {
       "id": "p50821",
       "name": "EZVIZ H9C Dual 2K (CS-H9c-R100-8H33WKFL) 3MP+3MP Dual-Lens Pan & Tilt Wi-Fi Camera",
       "category": "CCTV & Security",
       "brand": "EZVIZ",
-      "price": 10299,
+      "price": 12057,
       "description": "2K & 2K Dual Lenses\nCo-Detection for Auto Smart Tracking\nOne-Tap Control for Linked View Change\nTwo Patrol Modes for Auto-Security\nAI-Powered Human / Vehicle Shape Detection\n360° Panoramic Coverage\nColor Night Vision¹\nTwo-Way Talk\nActive Defense with Siren and Strobe Light²\nWeatherproof Design\nEnhanced Dual Wi-Fi Antennas\nH.265 Video Technology³",
-      "image": "images/products/p50821.jpg"
+      "image": "images/products/p50821.jpg",
+      "discount": 14.580741
     },
     {
       "id": "p51090",
@@ -20775,27 +20672,29 @@
       "name": "Ezviz H6C Pro 2K (CS-H6C-R105-1L3WF) 3MP Smart Home Camera",
       "category": "CCTV & Security",
       "brand": "EZVIZ",
-      "price": 4099,
+      "price": 4562,
       "description": "2K Resolution\nPatrol Mode\nSmart Color Night Vision\nPanoramic View\nSmart Human Shape Detection\nAuto-Tracking\nLoud Noise Detection\nTwo-Way Calling\nSleep Mode for Privacy Protection\nSupports MicroSD Card (Up to 512 GB) & EZVIZ CloudPlay Storage",
-      "image": "images/products/p51860.jpg"
+      "image": "images/products/p51860.jpg",
+      "discount": 10.149057
     },
     {
       "id": "p51861",
       "name": "Ezviz H6C Pro 3K (CS-H6C-R105-1J5WF) 5MP Smart Home Camera",
       "category": "CCTV & Security",
       "brand": "EZVIZ",
-      "price": 5700,
+      "price": 6028,
       "description": "3K Resolution\nPanoramic View\nPatrol Mode\nSmart Color Night Vision\nSmart Human Shape Detection\nAuto-Zoom Tracking\nLoud Noise Detection\nTwo-Way Calling with Touch Button\nSleep Mode for Privacy Protection\nH.265 Video Technology\nSupports 2.4 / 5 GHz Dual-Band Wi-Fi\nSupports MicroSD Card (Up to 512 GB) & EZVIZ CloudPlay Storage",
-      "image": "images/products/p51861.jpg"
+      "image": "images/products/p51861.jpg",
+      "discount": 5.441274
     },
     {
       "id": "p51862",
       "name": "Ezviz H8C Pro 2K (CS-H8C-R200-1K3WKFL) 3MP Smart Home Camera",
       "category": "CCTV & Security",
       "brand": "EZVIZ",
-      "price": 7200,
+      "price": 7495,
       "description": "2K⁺ Resolution\n360° Panoramic Coverage\nColor Night Vision\nAI-Powered Human / Vehicle Shape Detection\nAuto-Zoom Tracking\nOne-Click Return to Pre-Set Directions\nWeatherproof Design\nActive Defense with Siren and Strobe Light\nTwo-Way Talk\nH.265 Video Compression\nSmart Integration with Google Assistant & Amazon Alexa\nSupports MicroSD Card (Up to 512 GB) & EZVIZ CloudPlay Storage",
-      "discount": 9.375,
+      "discount": 12.941961,
       "image": "images/products/p51862.jpg"
     },
     {
@@ -20803,9 +20702,10 @@
       "name": "Ezviz H90 Dual 2K+ (CS-H90-R100-8H44WKFL) 4MP+4MP Smart Home Camera",
       "category": "CCTV & Security",
       "brand": "EZVIZ",
-      "price": 14599,
+      "price": 15641,
       "description": "2K+ & 2K+ Dual Lenses\nCo-Detection for Auto Smart Tracking\nOne-Tap Control for Linked View Change\nDual Rotations for Ultra-Flexible Vision\nAI-Powered Human / Vehicle Shape Detection\n360° Panoramic Coverage\nTwo Patrol Modes for Auto-Security\nTwo-Way Talk\nActive Defense with Siren and Strobe Light\nWeatherproof Design\nEnhanced Dual Wi-Fi Antennas\nH.265 Video Technology",
-      "image": "images/products/p51875.jpg"
+      "image": "images/products/p51875.jpg",
+      "discount": 6.661978
     },
     {
       "id": "p52590",
@@ -20839,9 +20739,9 @@
       "name": "EZVIZ H8C Pro 3K 4G=WIFI(R210-1R5WFL4G) 5MP, 4G Smart Pan-Tilt Camera",
       "category": "CCTV & Security",
       "brand": "EZVIZ",
-      "price": 9776,
+      "price": 10427,
       "description": "5MP 3K Resolution (2880 × 1620) with H.265/H.264 Video Compression\n350° Pan & 90° Tilt for Wide-Area Surveillance\nDual-Band Wi-Fi + 4G LTE Connectivity with RJ45 Ethernet Port\nAI Human & Vehicle Detection with Auto Tracking & Custom Alert Zones\n30m IR Night Vision with Digital WDR & 3D DNR\nTwo-Way Audio, Preset Positions & RTMP Support\nSupports microSD Cards up to 512GB & EZVIZ CloudPlay\nIP66 Weatherproof Design for Outdoor Installation\n12V DC Power, Maximum 12W Power Consumption",
-      "discount": 2.823241,
+      "discount": 8.890381,
       "image": "images/products/p53340.jpg"
     },
     {
@@ -22517,7 +22417,7 @@
       "name": "EZVIZ Bracket Wall Mount CS-CMT",
       "category": "Cameras",
       "brand": "EZVIZ",
-      "price": 719,
+      "price": 668,
       "description": "For Pan-Tilt and Turret Cameras\nUp high, all-round - Install your pan-tilt camera or turret camera up high on the wall to get a holistic view of any large space.\nCompatible with the C6 series and the C4W camera.\nSpecification:\nModel: CS-CMT-Bracket-Wall Mount\nDimensions: 153.3 × 113.4 × 55 mm\nWeight : 108g",
       "image": "images/products/p49340.jpg"
     },
@@ -22581,9 +22481,9 @@
       "name": "Ezviz H8C POE 2K 3MP Smart Home Camera",
       "category": "Cameras",
       "brand": "EZVIZ",
-      "price": 8449,
+      "price": 9776,
       "description": "Power Over Ethernet\n2K Resolution\nPanoramic View\nAI-Powered Human Shape Detection\nAuto-Tracking\nTwo-Way Talk\nColor Night Vision\nActive Defense with Siren and Strobe Light¹\nWeatherproof Design\nSmart Integration with Google Assistant & Amazon Alexa²\nH.265 Video Technology³\nSupports MicroSD Card (Up to 512 GB) & EZVIZ CloudPlay Storage⁴",
-      "discount": 10.001184,
+      "discount": 22.217676,
       "image": "images/products/p51438.jpg"
     },
     {
@@ -22591,18 +22491,20 @@
       "name": "Ezviz H8C Pro 4K (CS-H8C-R200-8H8WKFL) 8MP Smart Home Camera",
       "category": "Cameras",
       "brand": "EZVIZ",
-      "price": 9900,
+      "price": 11406,
       "description": "4K Resolution\n360° Panoramic Coverage\nColor Night Vision\nAI-Powered Human / Vehicle Shape Detection\nAuto-Zoom Tracking\nOne-Click Return to Pre-Set Directions\nWeatherproof Design\nActive Defense with Siren and Strobe Light\nTwo-Way Talk\nH.265 Video Compression\nSmart integration with Google Assistant & Alexa\nSupports up to 512GB microSD card & CloudPlay storage",
-      "image": "images/products/p51682.jpg"
+      "image": "images/products/p51682.jpg",
+      "discount": 13.203577
     },
     {
       "id": "p51683",
       "name": "EZVIZ H9C Dual 3K (CS-H9c-R100-8G55WKFL) 5MP+5MP Dual-Lens Pan & Tilt Wi-Fi Camera",
       "category": "Cameras",
       "brand": "EZVIZ",
-      "price": 11999,
+      "price": 13685,
       "description": "3K resolution with dual lenses\nAI-powered human/vehicle detection\nAuto smart tracking & patrol modes\n360° panoramic coverage\nColor night vision\nTwo-way talk\nActive defense with siren & strobe light\nWeatherproof design\nEnhanced dual Wi-Fi antennas\nH.265 video compression\nSmart integration with Google Assistant & Alexa\nSupports up to 512GB microSD card & CloudPlay storage",
-      "image": "images/products/p51683.jpg"
+      "image": "images/products/p51683.jpg",
+      "discount": 12.320058
     },
     {
       "id": "p51783",
@@ -22637,9 +22539,10 @@
       "name": "Ezviz H8C Pro 3K (CS-H8C-R200-1J5WKFL) 5MP Smart Home Camera",
       "category": "Cameras",
       "brand": "EZVIZ",
-      "price": 8400,
+      "price": 9776,
       "description": "Resolution: 3K Ultra HD\nView: Pan 350° / Tilt 80°\nSpecial Features: 4mm & 6mm lenses, 0.5 Lux low-light\nClarity Enhancements: 3D DNR & Digital WDR",
-      "image": "images/products/p52430.jpg"
+      "image": "images/products/p52430.jpg",
+      "discount": 14.075286
     },
     {
       "id": "p52503",
@@ -24783,6 +24686,123 @@
       "price": 34900,
       "description": "1TB Storage Capacity | Provides space for games, applications, files and everyday computing needs\nPCIe 4.0 x4 Interface | Delivers high-speed storage performance for compatible systems\nSequential Read Speeds Up to 7,100 MB/s | Enables fast file access, application loading and system startup\nSequential Write Speeds Up to 6,100 MB/s | Supports fast file transfers and demanding storage workloads\nNVMe 1.4 Support | Designed for responsive performance in compatible desktops and laptops\n3D TLC NAND Flash | Provides reliable flash-based storage for everyday and performance-focused use\nM.2 2280 Form Factor | Compact design for compatible M.2 storage slots\nHost Memory Buffer (HMB) Support | Uses host system memory to assist SSD operations\nTRIM and S.M.A.R.T. Support | Supports storage maintenance and drive health monitoring\n1,600,000-Hour MTBF | Manufacturer-rated mean time between failures",
       "image": "images/products/p53590.jpg"
+    },
+    {
+      "id": "p53594",
+      "name": "EZVIZ H6C Pro 4K (CS-H6c-R105-8H8WF) 8MP Smart Home Camera",
+      "category": "CCTV & Security",
+      "brand": "EZVIZ",
+      "price": 8635,
+      "description": "Smart home Wi-Fi camera, 8MP\nBrand: EZVIZ\nModel code: CS-H6c-R105-8H8WF",
+      "image": "images/products/p53594.jpg"
+    },
+    {
+      "id": "p53595",
+      "name": "EZVIZ H3C (CS-H3c-R100-1K2WFL) 2MP Smart Outdoor Wi-Fi Camera",
+      "category": "CCTV & Security",
+      "brand": "EZVIZ",
+      "price": 6518,
+      "description": "Outdoor Wi-Fi camera, 2MP, 4mm lens\nBrand: EZVIZ\nModel code: CS-H3c-R100-1K2WFL (4mm)",
+      "image": "images/products/p53595.jpg"
+    },
+    {
+      "id": "p53596",
+      "name": "EZVIZ H6 3K (CS-H6-V100-1J5WF) 5MP Smart Home Camera",
+      "category": "CCTV & Security",
+      "brand": "EZVIZ",
+      "price": 9534,
+      "description": "Smart home Wi-Fi camera, 3K\nBrand: EZVIZ\nModel code: CS-H6-V100-1J5WF",
+      "image": "images/products/p53596.jpg"
+    },
+    {
+      "id": "p53597",
+      "name": "EZVIZ CB1 (CS-CB1-R100-1K2WF) Smart Home Battery Camera",
+      "category": "CCTV & Security",
+      "brand": "EZVIZ",
+      "price": 9479,
+      "description": "Battery camera\nBrand: EZVIZ\nModel code: CS-CB1-R100-1K2WF",
+      "image": "images/products/p53597.jpg"
+    },
+    {
+      "id": "p53598",
+      "name": "EZVIZ EB3 4G Solar Panel Kit (CS-EB3/SP-R200, 2K 4G) Battery Camera",
+      "category": "CCTV & Security",
+      "brand": "EZVIZ",
+      "price": 19533,
+      "description": "4G battery camera with solar panel, 2K\nBrand: EZVIZ\nModel code: CS-EB3/SP-R200 (2K 4GA)",
+      "image": "images/products/p53598.jpg"
+    },
+    {
+      "id": "p53599",
+      "name": "EZVIZ SD7 (CS-SD7-R100-1WTC) Smart Home Screen",
+      "category": "CCTV & Security",
+      "brand": "EZVIZ",
+      "price": 19533,
+      "description": "Smart home screen\nBrand: EZVIZ\nModel code: CS-SD7-R100-1WTC",
+      "image": "images/products/p53599.jpg"
+    },
+    {
+      "id": "p53600",
+      "name": "EZVIZ HP5 (CS-HP5-R100-1W2TFC) 2MP Video Door Phone",
+      "category": "CCTV & Security",
+      "brand": "EZVIZ",
+      "price": 24440,
+      "description": "Video door phone, 2MP\nBrand: EZVIZ\nModel code: CS-HP5-R100-1W2TFC",
+      "image": "images/products/p53600.jpg"
+    },
+    {
+      "id": "p53601",
+      "name": "EZVIZ HP7 (CS-HP7-R101-1W2TFC) 3MP Video Door Phone",
+      "category": "CCTV & Security",
+      "brand": "EZVIZ",
+      "price": 27698,
+      "description": "Video door phone, 3MP\nBrand: EZVIZ\nModel code: CS-HP7-R101-1W2TFC",
+      "image": "images/products/p53601-2.jpg"
+    },
+    {
+      "id": "p53602",
+      "name": "EZVIZ DL50 (CS-DL50FVS) Smart Door Lock",
+      "category": "Appliances",
+      "brand": "EZVIZ",
+      "price": 65394,
+      "description": "Smart door lock\nBrand: EZVIZ\nModel code: CS-DL50FVS-6068",
+      "image": "images/products/p53602.jpg"
+    },
+    {
+      "id": "p53603",
+      "name": "EZVIZ Solar Panel E (CS-CMT-Solar Panel-E)",
+      "category": "CCTV & Security",
+      "brand": "EZVIZ",
+      "price": 5771,
+      "description": "Solar panel for EZVIZ battery cameras\nBrand: EZVIZ\nModel code: CS-CMT-Solar Panel-E",
+      "image": "images/products/p53603.jpg"
+    },
+    {
+      "id": "p53604",
+      "name": "EZVIZ Battery Camera Mount (CS-CMT)",
+      "category": "CCTV & Security",
+      "brand": "EZVIZ",
+      "price": 1163,
+      "description": "Mount for EZVIZ battery cameras\nBrand: EZVIZ\nModel code: CS-CMT-Battery Camera Mount",
+      "image": "images/products/p53604.jpg"
+    },
+    {
+      "id": "p53605",
+      "name": "EZVIZ 4-Channel Wireless NVR (CS-X5S 4W)",
+      "category": "CCTV & Security",
+      "brand": "EZVIZ",
+      "price": 9078,
+      "description": "4-channel network video recorder\nBrand: EZVIZ\nModel code: CS-X5S (4W)",
+      "image": "images/products/p53605.jpg"
+    },
+    {
+      "id": "p53606",
+      "name": "EZVIZ 8-Channel Wireless NVR (CS-X5S 8W)",
+      "category": "CCTV & Security",
+      "brand": "EZVIZ",
+      "price": 10474,
+      "description": "8-channel network video recorder\nBrand: EZVIZ\nModel code: CS-X5S (8W)",
+      "image": "images/products/p53606.jpg"
     }
   ],
   "updatedAt": 1792831883
