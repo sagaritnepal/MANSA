@@ -868,7 +868,7 @@
   form.querySelectorAll('input[name="method"]').forEach((r) => r.addEventListener("change", syncMethod));
 
   $("checkout-btn").onclick = () => {
-    // What is in the cart goes with the form, so the order shows as a lead in Jageer's Website page.
+    // What is in the cart goes with the form, so the order shows as a lead in AIBIZTECH.
     form.elements.order_items.value =
       entries().map(({ p, qty }) => `${qty} x ${p.name} (${money(p.price * qty)})`).join(", ") + ` - Total ${money(total())}`;
     closeCart(); showStep(false); syncMethod(); dialog.showModal();

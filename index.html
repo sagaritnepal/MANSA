@@ -23,28 +23,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="storefront.css?v=20261208">
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "ComputerStore", "name": "Mansa Technology Pvt. Ltd.", "description": "Computer and printer sales and repair, CCTV installation, networking, PABX systems and digital door locks in Jorpati, Kathmandu.", "address": {"@type": "PostalAddress", "streetAddress": "Jorpati-Sundarijal Bus Station", "addressLocality": "Kathmandu", "postalCode": "44600", "addressCountry": "NP"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "10:00", "closes": "18:00"}], "sameAs": ["https://www.facebook.com/people/Mansa-Technology/100092156641409/"], "url": "https://mansa.com.np/", "telephone": "+977-9841834789", "image": "https://mansa.com.np/images/logo.png", "geo": {"@type": "GeoCoordinates", "latitude": 27.72281, "longitude": 85.37306}, "hasMap": "https://www.google.com/maps/search/?api=1&query=Mansa+Technology+Pvt.+Ltd.+Jorpati"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Where is your shop?", "acceptedAnswer": {"@type": "Answer", "text": "At the Jorpati–Sundarijal bus station, Kathmandu 44600. Use “Get directions” at the bottom of the page for the map."}}, {"@type": "Question", "name": "When are you open?", "acceptedAnswer": {"@type": "Answer", "text": "Every day, 10:00 AM to 6:00 PM, including Saturday."}}, {"@type": "Question", "name": "How do I order?", "acceptedAnswer": {"@type": "Answer", "text": "Add the products to your cart, press “Order on WhatsApp”, fill in your details and send the message. We confirm the order with you."}}, {"@type": "Question", "name": "How much is delivery, and how do I pay?", "acceptedAnswer": {"@type": "Answer", "text": "Delivery cost and payment are confirmed with you on WhatsApp before the order is final."}}, {"@type": "Question", "name": "Can I pick up my order at the shop?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Choose “Pick up” when you place the order."}}, {"@type": "Question", "name": "Are the prices and stock on the website final?", "acceptedAnswer": {"@type": "Answer", "text": "We confirm the price and availability with you when you order."}}, {"@type": "Question", "name": "Do your products have a warranty?", "acceptedAnswer": {"@type": "Answer", "text": "What we sell is genuine, certified and covered by warranty. Please ask us for the warranty period of the item you want."}}, {"@type": "Question", "name": "Do you repair computers and printers?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. We diagnose, repair and service desktops, laptops and printers."}}, {"@type": "Question", "name": "Do you install CCTV and networks?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. We install and service CCTV for homes, shops and offices, and set up networks from cabling and switches to Wi-Fi."}}]}]}</script>
-<!-- Jageer: website visits and leads -->
-<script>
-(function(){
-var U="https://ywapfmvcvqprfcdcopfp.supabase.co/rest/v1/rpc/",K="sb_publishable_8vKgyGEiWTYGoK3zohL7xQ_oq6RwKzV",S="527b7c3cee3142a58af470d6202fdb3d";
-function post(f,b){try{fetch(U+f,{method:"POST",keepalive:true,headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify(b)})}catch(e){}}
-var v="";try{v=localStorage.getItem("jageer_vid")||"";if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("jageer_vid",v)}}catch(e){}
-var dev=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?"mobile":"desktop",last="";
-function ref(){try{var r=document.referrer;return r&&new URL(r).host!==location.host?r:""}catch(e){return ""}}
-function visit(){if(location.pathname===last)return;last=location.pathname;post("track_website_visit",{p_key:S,p_visitor:v,p_path:location.pathname,p_referrer:ref(),p_device:dev})}
-visit();
-var ps=history.pushState;history.pushState=function(){ps.apply(this,arguments);setTimeout(visit,0)};addEventListener("popstate",visit);
-document.addEventListener("submit",function(e){var f=e.target,d={},n="",p="",m="",em="",i,el,k,val;if(!f||!f.elements)return;
-for(i=0;i<f.elements.length;i++){el=f.elements[i];k=(el.name||el.id||"").toLowerCase();val=String(el.value||"").trim();
-if(!k||!val||/password|hidden|file|submit|button|reset/.test(el.type)||((el.type==="checkbox"||el.type==="radio")&&!el.checked)||/pass|card|cvv|otp|token|csrf|captcha|nonce/.test(k))continue;
-d[el.name||el.id]=val.slice(0,1000);
-if(el.type==="email"||/mail/.test(k)){if(!em)em=val}
-else if(el.type==="tel"||/phone|mobile|tel|whatsapp|number/.test(k)){if(!p)p=val}
-else if(/name/.test(k)&&!/company|business|user/.test(k)){n=n?n+" "+val:val}
-else if(el.tagName==="TEXTAREA"||/message|msg|comment|enquiry|inquiry|query|detail|requirement/.test(k)){m=m?m+" | "+val:val}}
-if(n||p||em||m)post("submit_website_lead",{p_key:S,p_name:n,p_phone:p,p_email:em,p_message:m,p_page:location.pathname,p_fields:d})},true);
-})();
-</script>
+<!-- Visits and enquiries go to AIBIZTECH -->
+  <script defer src="track.js?v=20261210"></script>
 </head>
 <body>
   <div id="site-header"></div>
